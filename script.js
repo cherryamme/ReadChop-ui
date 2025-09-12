@@ -733,7 +733,8 @@ let globalConfig = {
     minLength: 100,
     fusion: '',
     fusionErrrate: 0.2,
-    windowSize: '400,400',
+    windowsLeft: 400,
+    windowsRight: 400,
     writeType: 'type',
     pos: false,
     fusionModeEnabled: false,
@@ -750,7 +751,8 @@ const defaultConfig = {
     minLength: 100,
     fusion: '',
     fusionErrrate: 0.2,
-    windowSize: '400,400',
+    windowsLeft: 400,
+    windowsRight: 400,
     writeType: 'type',
     pos: false,
     fusionModeEnabled: false,
@@ -768,7 +770,7 @@ function isDefaultValue(elementId, value) {
         return value === defaultValue;
     } else if (elementId === 'fusionErrrate') {
         return parseFloat(value) === defaultValue;
-    } else if (elementId === 'threads' || elementId === 'minLength' || elementId === 'shift' || elementId === 'maxdist' || elementId === 'trimN' || elementId === 'num') {
+    } else if (elementId === 'threads' || elementId === 'minLength' || elementId === 'windowsLeft' || elementId === 'windowsRight' || elementId === 'shift' || elementId === 'maxdist' || elementId === 'trimN' || elementId === 'num') {
         return parseInt(value) === defaultValue;
     } else {
         return value === defaultValue.toString();
@@ -782,7 +784,8 @@ function hasGlobalConfigChanges() {
     
     return currentConfig.threads !== defaults.threads ||
            currentConfig.minLength !== defaults.minLength ||
-           currentConfig.windowSize !== defaults.windowSize ||
+           currentConfig.windowsLeft !== defaults.windowsLeft ||
+           currentConfig.windowsRight !== defaults.windowsRight ||
            currentConfig.writeType !== defaults.writeType ||
            currentConfig.shift !== defaults.shift ||
            currentConfig.maxdist !== defaults.maxdist ||
@@ -912,7 +915,8 @@ function loadGlobalConfig() {
     document.getElementById('minLength').value = config.minLength;
     document.getElementById('fusion').value = config.fusion;
     document.getElementById('fusionErrrate').value = config.fusionErrrate;
-    document.getElementById('windowSize').value = config.windowSize;
+    document.getElementById('windowsLeft').value = config.windowsLeft;
+    document.getElementById('windowsRight').value = config.windowsRight;
     document.getElementById('writeType').value = config.writeType;
     document.getElementById('pos').checked = config.pos;
     document.getElementById('shift').value = config.shift;
@@ -932,7 +936,8 @@ function loadGlobalConfig() {
     updateInputStyle('minLength', config.minLength);
     updateInputStyle('fusion', config.fusion);
     updateInputStyle('fusionErrrate', config.fusionErrrate);
-    updateInputStyle('windowSize', config.windowSize);
+    updateInputStyle('windowsLeft', config.windowsLeft);
+    updateInputStyle('windowsRight', config.windowsRight);
     updateInputStyle('writeType', config.writeType);
     updateInputStyle('pos', config.pos);
     updateInputStyle('fusionModeEnabled', config.fusionModeEnabled);
@@ -953,7 +958,8 @@ function saveGlobalConfig() {
         minLength: parseInt(document.getElementById('minLength').value) || 100,
         fusion: fusionTextarea ? fusionTextarea.value.trim() : '',
         fusionErrrate: parseFloat(document.getElementById('fusionErrrate').value) || 0.2,
-        windowSize: document.getElementById('windowSize').value.trim() || '400,400',
+        windowsLeft: parseInt(document.getElementById('windowsLeft').value) || 400,
+        windowsRight: parseInt(document.getElementById('windowsRight').value) || 400,
         writeType: document.getElementById('writeType').value,
         pos: document.getElementById('pos').checked,
         fusionModeEnabled: fusionCheckbox ? fusionCheckbox.checked : false,
@@ -993,7 +999,8 @@ function resetGlobalConfig() {
     document.getElementById('minLength').value = defaultConfig.minLength;
     document.getElementById('fusion').value = defaultConfig.fusion;
     document.getElementById('fusionErrrate').value = defaultConfig.fusionErrrate;
-    document.getElementById('windowSize').value = defaultConfig.windowSize;
+    document.getElementById('windowsLeft').value = defaultConfig.windowsLeft;
+    document.getElementById('windowsRight').value = defaultConfig.windowsRight;
     document.getElementById('writeType').value = defaultConfig.writeType;
     document.getElementById('pos').checked = defaultConfig.pos;
     document.getElementById('shift').value = defaultConfig.shift;
@@ -1012,7 +1019,8 @@ function resetGlobalConfig() {
     updateInputStyle('minLength', defaultConfig.minLength);
     updateInputStyle('fusion', defaultConfig.fusion);
     updateInputStyle('fusionErrrate', defaultConfig.fusionErrrate);
-    updateInputStyle('windowSize', defaultConfig.windowSize);
+    updateInputStyle('windowsLeft', defaultConfig.windowsLeft);
+    updateInputStyle('windowsRight', defaultConfig.windowsRight);
     updateInputStyle('writeType', defaultConfig.writeType);
     updateInputStyle('pos', defaultConfig.pos);
     updateInputStyle('fusionModeEnabled', defaultConfig.fusionModeEnabled);
@@ -1097,7 +1105,7 @@ function addGlobalConfigEventListeners() {
     // 监听所有输入框的变化
     const inputElements = [
         'threads', 'minLength', 'fusion', 'fusionErrrate', 
-        'windowSize', 'writeType', 'pos', 'fusionModeEnabled',
+        'windowsLeft', 'windowsRight', 'writeType', 'pos', 'fusionModeEnabled',
         'shift', 'maxdist', 'idSep', 'trimN', 'num'
     ];
     
@@ -1310,7 +1318,8 @@ function generateJasperCode() {
     const defaults = {
         threads: 20,
         minLength: 100,
-        windowSize: '400,400',
+        windowsLeft: 400,
+        windowsRight: 400,
         writeType: 'type',
         shift: 3,
         maxdist: 4,
@@ -1333,8 +1342,9 @@ function generateJasperCode() {
         params.push(`--min-length ${globalConfig.minLength}`);
     }
     
-    if (globalConfig.windowSize !== defaults.windowSize) {
-        params.push(`--window-size ${globalConfig.windowSize}`);
+    // 检查窗口大小参数，如果任一值不是默认值，则使用拼接格式
+    if (globalConfig.windowsLeft !== defaults.windowsLeft || globalConfig.windowsRight !== defaults.windowsRight) {
+        params.push(`--window-size ${globalConfig.windowsLeft},${globalConfig.windowsRight}`);
     }
     
     if (globalConfig.writeType !== defaults.writeType) {
@@ -1408,11 +1418,7 @@ function generateJasperCode() {
                 });
             }
         });
-        
-        if (barcodeContent.trim()) {
-            params.push(`-p CB.list`);
-        }
-        
+
         // 根据optionsConfigs的行数生成match和pattern-errate参数
         const defaultOptions = { patternErrate5: 0.2, patternErrate3: 0.2, match: 'single' };
         let matchValues = [];
@@ -1484,7 +1490,8 @@ function generateConfigDescription() {
     const defaults = {
         threads: 20,
         minLength: 100,
-        windowSize: '400,400',
+        windowsLeft: 400,
+        windowsRight: 400,
         writeType: 'type',
         shift: 3,
         maxdist: 4,
@@ -1502,7 +1509,8 @@ function generateConfigDescription() {
     // 检查是否有自定义的全局配置
     if (globalConfig.threads !== defaults.threads ||
         globalConfig.minLength !== defaults.minLength ||
-        globalConfig.windowSize !== defaults.windowSize ||
+        globalConfig.windowsLeft !== defaults.windowsLeft ||
+        globalConfig.windowsRight !== defaults.windowsRight ||
         globalConfig.writeType !== defaults.writeType ||
         globalConfig.shift !== defaults.shift ||
         globalConfig.maxdist !== defaults.maxdist ||
@@ -1522,8 +1530,8 @@ function generateConfigDescription() {
         if (globalConfig.minLength !== defaults.minLength) {
             html += '<li><strong>过滤最小长度:</strong> ' + globalConfig.minLength + '</li>';
         }
-        if (globalConfig.windowSize !== defaults.windowSize) {
-            html += '<li><strong>检测窗口大小:</strong> ' + globalConfig.windowSize + '</li>';
+        if (globalConfig.windowsLeft !== defaults.windowsLeft || globalConfig.windowsRight !== defaults.windowsRight) {
+            html += '<li><strong>检测窗口大小:</strong> ' + globalConfig.windowsLeft + ',' + globalConfig.windowsRight + '</li>';
         }
         if (globalConfig.writeType !== defaults.writeType) {
             html += '<li><strong>写入类型:</strong> ' + globalConfig.writeType + '</li>';
