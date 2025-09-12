@@ -771,7 +771,12 @@ let globalConfig = {
     windowSize: '400,400',
     writeType: 'type',
     pos: false,
-    fusionModeEnabled: false
+    fusionModeEnabled: false,
+    shift: 3,
+    maxdist: 4,
+    idSep: '%',
+    trimN: 0,
+    num: 500000
 };
 
 // 默认配置值
@@ -783,7 +788,12 @@ const defaultConfig = {
     windowSize: '400,400',
     writeType: 'type',
     pos: false,
-    fusionModeEnabled: false
+    fusionModeEnabled: false,
+    shift: 3,
+    maxdist: 4,
+    idSep: '%',
+    trimN: 0,
+    num: 500000
 };
 
 // 检测值是否为默认值
@@ -793,7 +803,7 @@ function isDefaultValue(elementId, value) {
         return value === defaultValue;
     } else if (elementId === 'fusionErrrate') {
         return parseFloat(value) === defaultValue;
-    } else if (elementId === 'threads' || elementId === 'minLength') {
+    } else if (elementId === 'threads' || elementId === 'minLength' || elementId === 'shift' || elementId === 'maxdist' || elementId === 'trimN' || elementId === 'num') {
         return parseInt(value) === defaultValue;
     } else {
         return value === defaultValue.toString();
@@ -826,6 +836,11 @@ function loadGlobalConfig() {
     document.getElementById('windowSize').value = config.windowSize;
     document.getElementById('writeType').value = config.writeType;
     document.getElementById('pos').checked = config.pos;
+    document.getElementById('shift').value = config.shift;
+    document.getElementById('maxdist').value = config.maxdist;
+    document.getElementById('idSep').value = config.idSep;
+    document.getElementById('trimN').value = config.trimN;
+    document.getElementById('num').value = config.num;
     
     // 设置fusion模式勾选状态
     const fusionCheckbox = document.getElementById('fusionModeCheckbox');
@@ -842,6 +857,11 @@ function loadGlobalConfig() {
     updateInputStyle('writeType', config.writeType);
     updateInputStyle('pos', config.pos);
     updateInputStyle('fusionModeEnabled', config.fusionModeEnabled);
+    updateInputStyle('shift', config.shift);
+    updateInputStyle('maxdist', config.maxdist);
+    updateInputStyle('idSep', config.idSep);
+    updateInputStyle('trimN', config.trimN);
+    updateInputStyle('num', config.num);
 }
 
 // 保存全局配置
@@ -857,7 +877,12 @@ function saveGlobalConfig() {
         windowSize: document.getElementById('windowSize').value.trim() || '400,400',
         writeType: document.getElementById('writeType').value,
         pos: document.getElementById('pos').checked,
-        fusionModeEnabled: fusionCheckbox ? fusionCheckbox.checked : false
+        fusionModeEnabled: fusionCheckbox ? fusionCheckbox.checked : false,
+        shift: parseInt(document.getElementById('shift').value) || 3,
+        maxdist: parseInt(document.getElementById('maxdist').value) || 4,
+        idSep: document.getElementById('idSep').value.trim() || '%',
+        trimN: parseInt(document.getElementById('trimN').value) || 0,
+        num: parseInt(document.getElementById('num').value) || 500000
     };
     
     // 保存到localStorage
@@ -892,6 +917,11 @@ function resetGlobalConfig() {
     document.getElementById('windowSize').value = defaultConfig.windowSize;
     document.getElementById('writeType').value = defaultConfig.writeType;
     document.getElementById('pos').checked = defaultConfig.pos;
+    document.getElementById('shift').value = defaultConfig.shift;
+    document.getElementById('maxdist').value = defaultConfig.maxdist;
+    document.getElementById('idSep').value = defaultConfig.idSep;
+    document.getElementById('trimN').value = defaultConfig.trimN;
+    document.getElementById('num').value = defaultConfig.num;
     
     const fusionCheckbox = document.getElementById('fusionModeCheckbox');
     if (fusionCheckbox) {
@@ -907,6 +937,11 @@ function resetGlobalConfig() {
     updateInputStyle('writeType', defaultConfig.writeType);
     updateInputStyle('pos', defaultConfig.pos);
     updateInputStyle('fusionModeEnabled', defaultConfig.fusionModeEnabled);
+    updateInputStyle('shift', defaultConfig.shift);
+    updateInputStyle('maxdist', defaultConfig.maxdist);
+    updateInputStyle('idSep', defaultConfig.idSep);
+    updateInputStyle('trimN', defaultConfig.trimN);
+    updateInputStyle('num', defaultConfig.num);
     
     // 保存到localStorage
     localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
@@ -967,7 +1002,8 @@ function addGlobalConfigEventListeners() {
     // 监听所有输入框的变化
     const inputElements = [
         'threads', 'minLength', 'fusion', 'fusionErrrate', 
-        'windowSize', 'writeType', 'pos', 'fusionModeEnabled'
+        'windowSize', 'writeType', 'pos', 'fusionModeEnabled',
+        'shift', 'maxdist', 'idSep', 'trimN', 'num'
     ];
     
     inputElements.forEach(elementId => {
@@ -985,6 +1021,41 @@ function addGlobalConfigEventListeners() {
             }
         }
     });
+    
+    // 添加滚动指示器控制
+    addScrollIndicators();
+}
+
+// 添加滚动指示器控制
+function addScrollIndicators() {
+    const scrollContainer = document.querySelector('.config-scroll-container');
+    if (!scrollContainer) return;
+    
+    function updateScrollIndicators() {
+        const { scrollTop, scrollHeight, clientHeight } = scrollContainer;
+        
+        // 移除所有指示器类
+        scrollContainer.classList.remove('scrollable-top', 'scrollable-bottom');
+        
+        // 检查是否可以向上滚动
+        if (scrollTop > 0) {
+            scrollContainer.classList.add('scrollable-top');
+        }
+        
+        // 检查是否可以向下滚动
+        if (scrollTop < scrollHeight - clientHeight - 1) {
+            scrollContainer.classList.add('scrollable-bottom');
+        }
+    }
+    
+    // 监听滚动事件
+    scrollContainer.addEventListener('scroll', updateScrollIndicators);
+    
+    // 监听窗口大小变化
+    window.addEventListener('resize', updateScrollIndicators);
+    
+    // 初始检查
+    updateScrollIndicators();
 }
 
 // 处理全局配置输入变化
@@ -1079,3 +1150,159 @@ function updateFusionPatternIfNeeded() {
         }
     }
 }
+
+// 悬浮框位置调整功能
+function initializeTooltipPositioning() {
+    const helpIcons = document.querySelectorAll('.help-icon');
+    
+    helpIcons.forEach(icon => {
+        icon.addEventListener('mouseenter', function() {
+            adjustTooltipPosition(this);
+        });
+        
+        icon.addEventListener('mouseleave', function() {
+            resetTooltipPosition(this);
+        });
+    });
+}
+
+function adjustTooltipPosition(icon) {
+    const rect = icon.getBoundingClientRect();
+    const viewportHeight = window.innerHeight;
+    const viewportWidth = window.innerWidth;
+    
+    // 计算悬浮框应该显示的位置
+    const spaceAbove = rect.top;
+    const spaceBelow = viewportHeight - rect.bottom;
+    const spaceLeft = rect.left;
+    const spaceRight = viewportWidth - rect.right;
+    
+    // 创建动态样式
+    const styleId = 'dynamic-tooltip-style';
+    let styleElement = document.getElementById(styleId);
+    if (!styleElement) {
+        styleElement = document.createElement('style');
+        styleElement.id = styleId;
+        document.head.appendChild(styleElement);
+    }
+    
+    let tooltipCSS = '';
+    
+    if (spaceAbove > 120) {
+        // 上方有足够空间，显示在上方
+        tooltipCSS = `
+            .help-icon:hover::after {
+                position: fixed !important;
+                bottom: ${viewportHeight - rect.top + 20}px !important;
+                top: auto !important;
+                left: ${rect.left + rect.width / 2}px !important;
+                transform: translateX(-50%) !important;
+            }
+            .help-icon:hover::before {
+                position: fixed !important;
+                bottom: ${viewportHeight - rect.top + 10}px !important;
+                top: auto !important;
+                left: ${rect.left + rect.width / 2}px !important;
+                transform: translateX(-50%) !important;
+            }
+        `;
+    } else if (spaceBelow > 120) {
+        // 下方有足够空间，显示在下方
+        tooltipCSS = `
+            .help-icon:hover::after {
+                position: fixed !important;
+                top: ${rect.bottom + 20}px !important;
+                bottom: auto !important;
+                left: ${rect.left + rect.width / 2}px !important;
+                transform: translateX(-50%) !important;
+            }
+            .help-icon:hover::before {
+                position: fixed !important;
+                top: ${rect.bottom + 10}px !important;
+                bottom: auto !important;
+                left: ${rect.left + rect.width / 2}px !important;
+                transform: translateX(-50%) !important;
+                border-top-color: transparent !important;
+                border-bottom-color: rgba(55, 65, 81, 0.95) !important;
+            }
+        `;
+    } else if (spaceLeft > 200) {
+        // 左侧有足够空间，显示在左侧
+        tooltipCSS = `
+            .help-icon:hover::after {
+                position: fixed !important;
+                right: ${viewportWidth - rect.left + 20}px !important;
+                left: auto !important;
+                top: ${rect.top + rect.height / 2}px !important;
+                bottom: auto !important;
+                transform: translateY(-50%) !important;
+            }
+            .help-icon:hover::before {
+                position: fixed !important;
+                right: ${viewportWidth - rect.left + 10}px !important;
+                left: auto !important;
+                top: ${rect.top + rect.height / 2}px !important;
+                bottom: auto !important;
+                transform: translateY(-50%) !important;
+                border-top-color: transparent !important;
+                border-right-color: rgba(55, 65, 81, 0.95) !important;
+                border-left-color: transparent !important;
+            }
+        `;
+    } else if (spaceRight > 200) {
+        // 右侧有足够空间，显示在右侧
+        tooltipCSS = `
+            .help-icon:hover::after {
+                position: fixed !important;
+                left: ${rect.right + 20}px !important;
+                right: auto !important;
+                top: ${rect.top + rect.height / 2}px !important;
+                bottom: auto !important;
+                transform: translateY(-50%) !important;
+            }
+            .help-icon:hover::before {
+                position: fixed !important;
+                left: ${rect.right + 10}px !important;
+                right: auto !important;
+                top: ${rect.top + rect.height / 2}px !important;
+                bottom: auto !important;
+                transform: translateY(-50%) !important;
+                border-top-color: transparent !important;
+                border-left-color: rgba(55, 65, 81, 0.95) !important;
+                border-right-color: transparent !important;
+            }
+        `;
+    } else {
+        // 空间不足，使用固定定位
+        tooltipCSS = `
+            .help-icon:hover::after {
+                position: fixed !important;
+                top: 50% !important;
+                left: 50% !important;
+                transform: translate(-50%, -50%) !important;
+                z-index: 99999 !important;
+            }
+            .help-icon:hover::before {
+                display: none !important;
+            }
+        `;
+    }
+    
+    styleElement.textContent = tooltipCSS;
+}
+
+function resetTooltipPosition(icon) {
+    // 重置为默认位置
+    const styleElement = document.getElementById('dynamic-tooltip-style');
+    if (styleElement) {
+        styleElement.textContent = '';
+    }
+}
+
+// 在初始化时调用悬浮框位置调整功能
+document.addEventListener('DOMContentLoaded', function() {
+    // 延迟初始化，确保所有元素都已加载
+    setTimeout(() => {
+        initializeTooltipPositioning();
+    }, 100);
+});

@@ -153,14 +153,15 @@
                     <div class="options-config-item">
                         <label class="options-config-label">
                             pattern-errate
-                            <span class="help-icon" title="Pattern error rate">?</span>
+                            <span class="help-icon" data-tooltip="Pattern error rate">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate" value="0.2" step="0.1" placeholder="0.2">
+                        <input type="number" class="options-config-input" id="patternErrate" value="0.2" step="0.1"
+                            placeholder="0.2">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
                             match
-                            <span class="help-icon" title="Pattern match type for splitting">?</span>
+                            <span class="help-icon" data-tooltip="Pattern match type for splitting">?</span>
                         </label>
                         <select class="options-config-select" id="match">
                             <option value="single" selected>single</option>
@@ -181,85 +182,129 @@
 
     <!-- 全局配置弹窗 -->
     <div class="modal" id="globalConfigModal">
-        <div class="modal-content">
+        <div class="modal-content global-config-modal">
             <div class="modal-header">
                 <h3>全局配置</h3>
                 <button class="close-btn" onclick="closeGlobalConfigModal()">&times;</button>
             </div>
             <div class="modal-body">
-                <div class="global-config-grid">
-                    <!-- 第一行 -->
-                    <div class="config-item">
-                        <label class="config-label">
-                            threads
-                            <span class="help-icon" title="Number of threads">?</span>
-                        </label>
-                        <input type="number" class="config-input" id="threads" value="20" placeholder="20">
-                    </div>
-                    <div class="config-item">
-                        <label class="config-label">
-                            min-length
-                            <span class="help-icon" title="Filter reads by minimum length">?</span>
-                        </label>
-                        <input type="number" class="config-input" id="minLength" value="100" placeholder="100">
-                    </div>
+                <div class="config-scroll-container">
+                    <div class="global-config-grid">
+                        <!-- 第一行 -->
+                        <div class="config-item">
+                            <label class="config-label">
+                                threads
+                                <span class="help-icon" data-tooltip="Number of threads">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="threads" value="20" placeholder="20">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">
+                                min-length
+                                <span class="help-icon" data-tooltip="Filter reads by minimum length">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="minLength" value="100" placeholder="100">
+                        </div>
 
-                    <!-- 第二行 -->
-                    <div class="config-item">
-                        <label class="config-label">
-                            fusion
-                            <span class="help-icon" title="Fusion pattern to detect fusion">?</span>
-                            <!-- Fusion模式勾选框 -->
-                            <div class="fusion-mode-container">
-                                <label class="fusion-checkbox-label">
-                                    <input type="checkbox" id="fusionModeCheckbox" class="fusion-checkbox">
-                                    <span class="fusion-checkbox-text">开启fusion模式</span>
-                                </label>
-                            </div>
-                        </label>
-                        <textarea class="config-textarea" id="fusion"
-                            placeholder="Fusion pattern (leave empty to disable)"></textarea>
-                    </div>
-                    <div class="config-item">
-                        <label class="config-label">
-                            fusion-errrate
-                            <span class="help-icon" title="Fusion error rate">?</span>
-                        </label>
-                        <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
-                            placeholder="0.2">
-                    </div>
 
-                    <!-- 第三行 -->
-                    <div class="config-item">
-                        <label class="config-label">
-                            window-size
-                            <span class="help-icon" title="Window size to find patterns <left,right>">?</span>
-                        </label>
-                        <input type="text" class="config-input" id="windowSize" value="400,400" placeholder="400,400">
-                    </div>
-                    <div class="config-item">
-                        <label class="config-label">
-                            write-type
-                            <span class="help-icon"
-                                title="Write type for split output [default: type] [possible values: names, type]">?</span>
-                        </label>
-                        <select class="config-select" id="writeType">
-                            <option value="type" selected>type</option>
-                            <option value="names">names</option>
-                        </select>
-                    </div>
 
-                    <!-- 第四行 -->
-                    <div class="config-item">
-                        <label class="config-label">
-                            pos
-                            <span class="help-icon"
-                                title="Detect patterns based on previous pattern positions for accuracy">?</span>
-                        </label>
-                        <input type="checkbox" class="config-checkbox" id="pos">
-                    </div>
-                    <div class="config-item">
-                        <!-- 空位保持布局 -->
+                        <!-- 第三行 -->
+                        <div class="config-item">
+                            <label class="config-label">
+                                window-size
+                                <span class="help-icon"
+                                    data-tooltip="Window size to find patterns <left,right>">?</span>
+                            </label>
+                            <input type="text" class="config-input" id="windowSize" value="400,400"
+                                placeholder="400,400">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">
+                                write-type
+                                <span class="help-icon"
+                                    data-tooltip="Write type for split output [default: type] [possible values: names, type]">?</span>
+                            </label>
+                            <select class="config-select" id="writeType">
+                                <option value="type" selected>type</option>
+                                <option value="names">names</option>
+                            </select>
+                        </div>
+
+                        <!-- 第四行 -->
+                        <div class="config-item">
+                            <label class="config-label">
+                                pos
+                                <span class="help-icon"
+                                    data-tooltip="Detect patterns based on previous pattern positions for accuracy">?</span>
+                            </label>
+                            <input type="checkbox" class="config-checkbox" id="pos">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">
+                                shift
+                                <span class="help-icon"
+                                    data-tooltip="Shift value when detecting patterns on previous positions">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="shift" value="3" placeholder="3">
+                        </div>
+
+                        <!-- 第五行 -->
+                        <div class="config-item">
+                            <label class="config-label">
+                                maxdist
+                                <span class="help-icon"
+                                    data-tooltip="Maximum distance for patterns (left and right)">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="maxdist" value="4" placeholder="4">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">
+                                id_sep
+                                <span class="help-icon" data-tooltip="Record ID separator delimiter">?</span>
+                            </label>
+                            <input type="text" class="config-input" id="idSep" value="%" placeholder="%">
+                        </div>
+
+                        <!-- 第六行 -->
+                        <div class="config-item">
+                            <label class="config-label">
+                                trim-n
+                                <span class="help-icon"
+                                    data-tooltip="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="trimN" value="0" placeholder="0">
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">
+                                num
+                                <span class="help-icon" data-tooltip="Log record numbers per batch">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="num" value="500000" placeholder="500000">
+                        </div>
+                        <!-- 第fusion行 -->
+                        <div class="config-item">
+                            <label class="config-label">
+                                fusion
+                                <span class="help-icon" data-tooltip="Fusion pattern to detect fusion">?</span>
+                                <!-- Fusion模式勾选框 -->
+                                <div class="fusion-mode-container">
+                                    <label class="fusion-checkbox-label">
+                                        <input type="checkbox" id="fusionModeCheckbox" class="fusion-checkbox">
+                                        <span class="fusion-checkbox-text">开启fusion模式</span>
+                                    </label>
+                                </div>
+                            </label>
+                            <textarea class="config-textarea" id="fusion"
+                                placeholder="Fusion pattern (leave empty to disable)"></textarea>
+                        </div>
+                        <div class="config-item">
+                            <label class="config-label">
+                                fusion-errrate
+                                <span class="help-icon" data-tooltip="Fusion error rate">?</span>
+                            </label>
+                            <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
+                                placeholder="0.2">
+                        </div>
                     </div>
                 </div>
                 <!-- 重置配置按钮 -->

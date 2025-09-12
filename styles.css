@@ -448,6 +448,17 @@ td {
     max-width: 500px;
     box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
     animation: modalSlideIn 0.3s ease;
+    overflow: visible;
+}
+
+/* 全局配置弹窗特殊样式 */
+.global-config-modal {
+    max-width: 800px;
+    max-height: 80vh;
+    margin: 10% auto;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
 }
 
 @keyframes modalSlideIn {
@@ -499,6 +510,79 @@ td {
 .modal-body {
     padding: 24px;
     color: #64748b;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+}
+
+/* 配置滚动容器 */
+.config-scroll-container {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: visible;
+    padding-right: 8px;
+    margin-right: -8px;
+    max-height: calc(80vh - 200px);
+    position: relative;
+}
+
+/* 滚动指示器 */
+.config-scroll-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(to bottom, rgba(255, 255, 255, 0.8), transparent);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.config-scroll-container::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 20px;
+    background: linear-gradient(to top, rgba(255, 255, 255, 0.8), transparent);
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+/* 当可以滚动时显示指示器 */
+.config-scroll-container.scrollable-top::before {
+    opacity: 1;
+}
+
+.config-scroll-container.scrollable-bottom::after {
+    opacity: 1;
+}
+
+/* 自定义滚动条样式 */
+.config-scroll-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.config-scroll-container::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: 3px;
+}
+
+.config-scroll-container::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 3px;
+    transition: background 0.2s ease;
+}
+
+.config-scroll-container::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
 }
 
 /* 全局配置网格布局 */
@@ -506,12 +590,14 @@ td {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 20px;
-    max-width: 600px;
+    padding-bottom: 20px;
+    overflow: visible;
 }
 
 .config-item {
     display: flex;
     flex-direction: column;
+    
     gap: 8px;
 }
 
@@ -531,8 +617,8 @@ td {
     justify-content: center;
     width: 16px;
     height: 16px;
-    background: #e5e7eb;
-    color: #6b7280;
+    background: #3b82f6;
+    color: white;
     border-radius: 50%;
     font-size: 12px;
     font-weight: bold;
@@ -541,7 +627,7 @@ td {
 }
 
 .help-icon:hover {
-    background: #3b82f6;
+    background: #1d4ed8;
     color: white;
 }
 
@@ -551,40 +637,43 @@ td {
 }
 
 .help-icon::after {
-    content: attr(title);
-    position: absolute;
+    content: attr(data-tooltip);
+    position: fixed;
     bottom: 125%;
     left: 50%;
     transform: translateX(-50%);
-    background: #1f2937;
-    color: white;
-    padding: 8px 12px;
-    border-radius: 6px;
-    font-size: 12px;
+    background: rgba(55, 65, 81, 0.95);
+    color: #f9fafb;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
     white-space: nowrap;
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
-    z-index: 1000;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-    max-width: 200px;
+    transition: opacity 0.2s ease-in-out;
+    z-index: 99999;
+    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    max-width: 300px;
+    min-width: 200px;
     white-space: normal;
-    text-align: center;
-    line-height: 1.4;
+    text-align: left;
+    line-height: 1.5;
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(75, 85, 99, 0.2);
 }
 
 .help-icon::before {
     content: '';
-    position: absolute;
+    position: fixed;
     bottom: 115%;
     left: 50%;
     transform: translateX(-50%);
-    border: 5px solid transparent;
-    border-top-color: #1f2937;
+    border: 6px solid transparent;
+    border-top-color: rgba(55, 65, 81, 0.95);
     opacity: 0;
     visibility: hidden;
-    transition: all 0.3s ease;
-    z-index: 1000;
+    transition: opacity 0.2s ease-in-out;
+    z-index: 99999;
 }
 
 .help-icon:hover::after,
@@ -655,6 +744,16 @@ td {
 
 /* 响应式调整 */
 @media (max-width: 768px) {
+    .global-config-modal {
+        max-width: 95%;
+        max-height: 85vh;
+        margin: 5% auto;
+    }
+    
+    .config-scroll-container {
+        max-height: calc(85vh - 180px);
+    }
+    
     .global-config-grid {
         grid-template-columns: 1fr;
         gap: 16px;
@@ -680,6 +779,7 @@ td {
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     max-width: 600px;
+    overflow: visible;
 }
 
 /* 响应式调整 - 选项配置 */
@@ -772,6 +872,8 @@ td {
     padding: 20px 0 0 0;
     border-top: 1px solid #e5e7eb;
     margin-top: 20px;
+    flex-shrink: 0;
+    background: white;
 }
 
 .reset-config-btn {
