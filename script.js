@@ -190,7 +190,7 @@ function deleteRow(button) {
 function deleteOptionsConfigForRow(rowIndex) {
     if (optionsConfigs[rowIndex] !== undefined) {
         delete optionsConfigs[rowIndex];
-        console.log(`已删除第 ${rowIndex + 1} 行的选项配置`);
+        // console.log(`已删除第 ${rowIndex + 1} 行的选项配置`);
     }
 }
 
@@ -221,7 +221,7 @@ function reindexOptionsConfigs() {
     // 保存到localStorage
     localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
     
-    console.log('已重新整理optionsConfigs索引:', optionsConfigs);
+    // console.log('已重新整理optionsConfigs索引:', optionsConfigs);
 }
 
 // 更新添加按钮状态
@@ -246,7 +246,7 @@ function updateBarcodeLabels() {
         }
     });
     
-    console.log(`已更新所有行的barcode标签，当前共${rows.length}行`);
+    // console.log(`已更新所有行的barcode标签，当前共${rows.length}行`);
 }
 
 // 刷新示意图
@@ -285,14 +285,14 @@ function collectConfigData() {
 function updateSequenceDisplay(configData) {
     updateBarcodeVisibility(configData.length);
     
-    console.log('当前配置:', {
-        totalRows: configData.length
-    });
+    // console.log('当前配置:', {
+    //     totalRows: configData.length
+    // });
 }
 
 // 更新剪刀显示
 function updateScissorsDisplay(configData) {
-    console.log('🔄 开始执行剪刀显示更新，更新config...');
+    // console.log('🔄 开始执行剪刀显示更新，更新config...');
     saveGlobalConfig();
     // 获取全局配置中的trim_n值
 
@@ -309,30 +309,30 @@ function updateScissorsDisplay(configData) {
     const rightScissorsPosition = 8 - barcodeCount + trimN;
     
     // 输出关键信息到控制台
-    console.log('=== 剪刀显示更新（延迟执行） ===');
-    console.log('配置数据:', configData);
-    console.log('全局配置:', globalConfig);
-    console.log('剪刀位置计算:', {
-        barcodeCount,
-        trimN,
-        leftScissorsPosition,
-        rightScissorsPosition,
-        计算公式: {
-            左侧: `barcode数量(${barcodeCount}) - trim_n(${trimN}) = ${leftScissorsPosition}`,
-            右侧: `8 - barcode数量(${barcodeCount}) + trim_n(${trimN}) = ${rightScissorsPosition}`
-        }
-    });
+    // console.log('=== 剪刀显示更新（延迟执行） ===');
+    // console.log('配置数据:', configData);
+    // console.log('全局配置:', globalConfig);
+    // console.log('剪刀位置计算:', {
+    //     barcodeCount,
+    //     trimN,
+    //     leftScissorsPosition,
+    //     rightScissorsPosition,
+    //     计算公式: {
+    //         左侧: `barcode数量(${barcodeCount}) - trim_n(${trimN}) = ${leftScissorsPosition}`,
+    //         右侧: `8 - barcode数量(${barcodeCount}) + trim_n(${trimN}) = ${rightScissorsPosition}`
+    //     }
+    // });
     
     // 验证计算结果
     if (leftScissorsPosition < 1 || leftScissorsPosition > 8) {
-        console.warn(`⚠️ 左侧剪刀位置超出范围: ${leftScissorsPosition} (应在1-8之间)`);
+        // console.warn(`⚠️ 左侧剪刀位置超出范围: ${leftScissorsPosition} (应在1-8之间)`);
     }
     if (rightScissorsPosition < 1 || rightScissorsPosition > 8) {
-        console.warn(`⚠️ 右侧剪刀位置超出范围: ${rightScissorsPosition} (应在1-8之间)`);
+        // console.warn(`⚠️ 右侧剪刀位置超出范围: ${rightScissorsPosition} (应在1-8之间)`);
     }
     
     // 隐藏所有剪刀
-    console.log('隐藏所有剪刀元素...');
+    // console.log('隐藏所有剪刀元素...');
     for (let i = 1; i <= 8; i++) {
         const scissorsElement = document.querySelector(`.scissors-${i}`);
         if (scissorsElement) {
@@ -345,9 +345,9 @@ function updateScissorsDisplay(configData) {
         const leftScissorsElement = document.querySelector(`.scissors-${leftScissorsPosition}`);
         if (leftScissorsElement) {
             leftScissorsElement.style.display = 'block';
-            console.log(`✅ 显示左侧剪刀位置: ${leftScissorsPosition}`);
+            // console.log(`✅ 显示左侧剪刀位置: ${leftScissorsPosition}`);
         } else {
-            console.error(`❌ 找不到左侧剪刀元素: .scissors-${leftScissorsPosition}`);
+            // console.error(`❌ 找不到左侧剪刀元素: .scissors-${leftScissorsPosition}`);
         }
     }
     
@@ -355,13 +355,13 @@ function updateScissorsDisplay(configData) {
         const rightScissorsElement = document.querySelector(`.scissors-${rightScissorsPosition}`);
         if (rightScissorsElement) {
             rightScissorsElement.style.display = 'block';
-            console.log(`✅ 显示右侧剪刀位置: ${rightScissorsPosition}`);
+            // console.log(`✅ 显示右侧剪刀位置: ${rightScissorsPosition}`);
         } else {
-            console.error(`❌ 找不到右侧剪刀元素: .scissors-${rightScissorsPosition}`);
+            // console.error(`❌ 找不到右侧剪刀元素: .scissors-${rightScissorsPosition}`);
         }
     }
     
-    console.log('=== 剪刀显示更新完成 ===');
+    // console.log('=== 剪刀显示更新完成 ===');
 }
 
 
@@ -412,7 +412,7 @@ function openOptionsModal(button) {
     // 加载当前行的选项配置
     loadOptionsConfig(rowIndex);
     
-    console.log(`打开第 ${rowIndex + 1} 行的选项弹窗`);
+    // console.log(`打开第 ${rowIndex + 1} 行的选项弹窗`);
     
     optionsModal.style.display = 'block';
     document.body.style.overflow = 'hidden';
@@ -510,7 +510,7 @@ function saveOptionsConfig(rowIndex) {
         // 保存到localStorage
         localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
         
-        console.log(`已保存第 ${rowIndex + 1} 行的选项配置:`, optionsConfigs[rowIndex]);
+        // console.log(`已保存第 ${rowIndex + 1} 行的选项配置:`, optionsConfigs[rowIndex]);
         return true;
     }
     return false;
@@ -600,7 +600,7 @@ function initializeOptionsConfigs() {
         try {
             optionsConfigs = JSON.parse(saved);
         } catch (e) {
-            console.error('解析选项配置失败:', e);
+            // console.error('解析选项配置失败:', e);
             optionsConfigs = {};
         }
     }
@@ -1164,7 +1164,7 @@ function saveGlobalConfig() {
     // 保存到localStorage
     localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
     
-    console.log('全局配置已保存:', globalConfig);
+    // console.log('全局配置已保存:', globalConfig);
 }
 
 // 获取全局配置
@@ -1174,7 +1174,7 @@ function getGlobalConfig() {
         try {
             return JSON.parse(saved);
         } catch (e) {
-            console.error('解析全局配置失败:', e);
+            // console.error('解析全局配置失败:', e);
         }
     }
     return globalConfig;
@@ -1224,7 +1224,7 @@ function resetGlobalConfig() {
     // 保存到localStorage
     localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
     
-    console.log('配置已重置为默认值');
+    // console.log('配置已重置为默认值');
     
     // 显示重置成功提示
     showResetSuccessToast();
@@ -1257,7 +1257,7 @@ function resetOptionsConfig() {
     // 保存到localStorage
     localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
     
-    console.log(`第${currentRowIndex + 1}行的选项配置已重置为默认值`);
+    // console.log(`第${currentRowIndex + 1}行的选项配置已重置为默认值`);
     
     // 显示重置成功提示
     showResetSuccessToast();
@@ -1413,13 +1413,13 @@ function handleFusionModeChange() {
             const barcode1Sequences = getBarcode1Sequences();
             if (barcode1Sequences.length > 0) {
                 fusionTextarea.value = barcode1Sequences.join('\n');
-                console.log('Fusion模式已开启，使用Barcode1序列作为fusion pattern:', barcode1Sequences);
+                // console.log('Fusion模式已开启，使用Barcode1序列作为fusion pattern:', barcode1Sequences);
             }
         }
     } else {
         // 关闭fusion模式，清空fusion textarea
         fusionTextarea.value = '';
-        console.log('Fusion模式已关闭');
+        // console.log('Fusion模式已关闭');
     }
     
     // 保存全局配置
@@ -1452,7 +1452,7 @@ function updateFusionPatternIfNeeded() {
             const barcode1Sequences = getBarcode1Sequences();
             if (barcode1Sequences.length > 0) {
                 fusionTextarea.value = barcode1Sequences.join('\n');
-                console.log('自动更新fusion pattern为Barcode1序列:', barcode1Sequences);
+                // console.log('自动更新fusion pattern为Barcode1序列:', barcode1Sequences);
             }
         }
     }
@@ -1835,7 +1835,7 @@ function copyCode() {
         navigator.clipboard.writeText(code).then(() => {
             showCopySuccessToast();
         }).catch(err => {
-            console.error('复制失败:', err);
+            // console.error('复制失败:', err);
             fallbackCopyTextToClipboard(code);
         });
     } else {
@@ -1867,7 +1867,7 @@ function fallbackCopyTextToClipboard(text) {
             alert('复制失败，请手动复制代码');
         }
     } catch (err) {
-        console.error('降级复制失败:', err);
+        // console.error('降级复制失败:', err);
         alert('复制失败，请手动复制代码');
     }
     
@@ -1903,7 +1903,7 @@ function downloadConfig() {
         // 显示下载成功提示
         showDownloadSuccessToast();
     } catch (error) {
-        console.error('生成配置文件失败:', error);
+        // console.error('生成配置文件失败:', error);
         alert('生成配置文件失败，请检查配置是否正确');
     }
 }
@@ -2023,7 +2023,7 @@ function createZipAndDownload(files) {
         link.click();
         document.body.removeChild(link);
     }).catch(function(error) {
-        console.error('创建ZIP文件失败:', error);
+        // console.error('创建ZIP文件失败:', error);
         alert('创建ZIP文件失败，请重试');
     });
 }
@@ -2079,7 +2079,7 @@ function handleArrowClick(button) {
             seq3Input.value = reverseComplement;
             seq3Input.dispatchEvent(new Event('input', { bubbles: true }));
             hasContent = true;
-            console.log(`已将第 ${rowIndex + 1} 行的5seq内容反向互补后填充到3seq`);
+            // console.log(`已将第 ${rowIndex + 1} 行的5seq内容反向互补后填充到3seq`);
         }
     }
     
@@ -2091,7 +2091,7 @@ function handleArrowClick(button) {
             tag3Input.value = revTag;
             tag3Input.dispatchEvent(new Event('input', { bubbles: true }));
             hasContent = true;
-            console.log(`已将第 ${rowIndex + 1} 行的5tag内容添加Rev-前缀后填充到3tag`);
+            // console.log(`已将第 ${rowIndex + 1} 行的5tag内容添加Rev-前缀后填充到3tag`);
         }
     }
     if (hasContent) {

@@ -162,23 +162,23 @@
                     <div class="options-config-item">
                         <label class="options-config-label">
                             5'端错误率
-                            <span class="help-icon" data-tooltip="5'端模式错误率">?</span>
+                            <span class="help-icon" title="5'端模式错误率">?</span>
                         </label>
                         <input type="number" class="options-config-input" id="patternErrate5" value="0.2"
-                            placeholder="0.2" min="0" max="1" step="0.1">
+                            placeholder="0.2" min="0" max="1" step="0.05">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
                             3'端错误率
-                            <span class="help-icon" data-tooltip="3'端模式错误率">?</span>
+                            <span class="help-icon" title="3'端模式错误率">?</span>
                         </label>
                         <input type="number" class="options-config-input" id="patternErrate3" value="0.2"
-                            placeholder="0.2" min="0" max="1" step="0.1">
+                            placeholder="0.2" min="0" max="1" step="0.05">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
                             match
-                            <span class="help-icon" data-tooltip="Pattern match type for splitting">?</span>
+                            <span class="help-icon" title="Pattern match type for splitting">?</span>
                         </label>
                         <select class="options-config-select" id="match">
                             <option value="single" selected>single</option>
@@ -209,14 +209,14 @@
                         <div class="config-item">
                             <label class="config-label">
                                 threads
-                                <span class="help-icon" data-tooltip="Number of threads">?</span>
+                                <span class="help-icon" title="Number of threads">?</span>
                             </label>
                             <input type="number" class="config-input" id="threads" value="20" placeholder="20">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 min-length
-                                <span class="help-icon" data-tooltip="Filter reads by minimum length">?</span>
+                                <span class="help-icon" title="Filter reads by minimum length">?</span>
                             </label>
                             <input type="number" class="config-input" id="minLength" value="100" placeholder="100">
                         </div>
@@ -224,7 +224,7 @@
                             <label class="config-label">
                                 windows-left
                                 <span class="help-icon"
-                                    data-tooltip="Left window size to find patterns">?</span>
+                                    title="Left window size to find patterns">?</span>
                             </label>
                             <input type="number" class="config-input" id="windowsLeft" value="400"
                                 placeholder="400" step="50">
@@ -233,7 +233,7 @@
                             <label class="config-label">
                                 windows-right
                                 <span class="help-icon"
-                                    data-tooltip="Right window size to find patterns">?</span>
+                                    title="Right window size to find patterns">?</span>
                             </label>
                             <input type="number" class="config-input" id="windowsRight" value="400"
                                 placeholder="400" step="50">
@@ -242,7 +242,7 @@
                             <label class="config-label">
                                 write-type
                                 <span class="help-icon"
-                                    data-tooltip="Write type for split output [default: type] [possible values: names, type]">?</span>
+                                    title="Write type for split output [default: type] [possible values: names, type]">?</span>
                             </label>
                             <select class="config-select" id="writeType">
                                 <option value="type" selected>type</option>
@@ -253,7 +253,7 @@
                             <label class="config-label">
                                 pos
                                 <span class="help-icon"
-                                    data-tooltip="Detect patterns based on previous pattern positions for accuracy">?</span>
+                                    title="Detect patterns based on previous pattern positions for accuracy">?</span>
                             </label>
                             <input type="checkbox" class="config-checkbox" id="pos">
                         </div>
@@ -261,7 +261,7 @@
                             <label class="config-label">
                                 shift
                                 <span class="help-icon"
-                                    data-tooltip="Shift value when detecting patterns on previous positions">?</span>
+                                    title="Shift value when detecting patterns on previous positions">?</span>
                             </label>
                             <input type="number" class="config-input" id="shift" value="3" placeholder="3">
                         </div>
@@ -269,14 +269,14 @@
                             <label class="config-label">
                                 maxdist
                                 <span class="help-icon"
-                                    data-tooltip="Maximum distance for patterns (left and right)">?</span>
+                                    title="Maximum distance for patterns (left and right)">?</span>
                             </label>
                             <input type="number" class="config-input" id="maxdist" value="4" placeholder="4">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 id_sep
-                                <span class="help-icon" data-tooltip="Record ID separator delimiter">?</span>
+                                <span class="help-icon" title="Record ID separator delimiter">?</span>
                             </label>
                             <input type="text" class="config-input" id="idSep" value="%" placeholder="%">
                         </div>
@@ -284,21 +284,21 @@
                             <label class="config-label">
                                 trim-n
                                 <span class="help-icon"
-                                    data-tooltip="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
+                                    title="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
                             </label>
                             <input type="number" class="config-input" id="trimN" value="0" placeholder="0">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 num
-                                <span class="help-icon" data-tooltip="Log record numbers per batch">?</span>
+                                <span class="help-icon" title="Log record numbers per batch">?</span>
                             </label>
                             <input type="number" class="config-input" id="num" value="500000" placeholder="500000">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 fusion
-                                <span class="help-icon" data-tooltip="Fusion pattern to detect fusion">?</span>
+                                <span class="help-icon" title="Fusion pattern to detect fusion">?</span>
                                 <div class="fusion-mode-container">
                                     <label class="fusion-checkbox-label">
                                         <input type="checkbox" id="fusionModeCheckbox" class="fusion-checkbox">
@@ -312,7 +312,7 @@
                         <div class="config-item">
                             <label class="config-label">
                                 fusion-errrate
-                                <span class="help-icon" data-tooltip="Fusion error rate">?</span>
+                                <span class="help-icon" title="Fusion error rate">?</span>
                             </label>
                             <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
                                 placeholder="0.2">

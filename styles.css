@@ -7,30 +7,66 @@
 
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-    background-color: #f8fafc;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-attachment: fixed;
     color: #334155;
     line-height: 1.6;
+    min-height: 100vh;
+    position: relative;
+}
+
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: -1;
 }
 
 .container {
     max-width: 1200px;
     margin: 0 auto;
     padding: 20px;
+    position: relative;
+    z-index: 1;
 }
 
 /* Reads结构示意图区域 */
 .sequence-diagram {
-    background: #f8fafc;
-    border: 2px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 20px;
-    margin-bottom: 30px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 30px;
+    margin-bottom: 40px;
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.1),
+        0 8px 16px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
     min-height: 200px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0;
+    position: relative;
+    overflow: hidden;
+}
+
+.sequence-diagram::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
 }
 
 /* Reads结构框 */
@@ -188,13 +224,25 @@ body {
 
 /* 剪刀动画效果 */
 @keyframes scissorsPulse {
-    0%, 100% {
-        transform: translateY(-50%) scale(1);
+    0% {
+        transform: translateY(-50%) translateY(0) rotate(0deg);
         opacity: 0.8;
     }
+    25% {
+        transform: translateY(-50%) translateY(15px) rotate(-15deg);
+        opacity: 0.9;
+    }
     50% {
-        transform: translateY(-50%) scale(1.1);
+        transform: translateY(-50%) translateY(30px) rotate(0deg);
         opacity: 1;
+    }
+    75% {
+        transform: translateY(-50%) translateY(15px) rotate(15deg);
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(-50%) translateY(0) rotate(0deg);
+        opacity: 0.8;
     }
 }
 
@@ -237,27 +285,127 @@ body {
 /* 页面主标题 */
 .page-title {
     text-align: center;
-    color: #1e293b;
-    font-size: 2.5rem;
-    font-weight: 700;
-    margin-bottom: 2rem;
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    color: #ffffff;
+    font-size: 4rem;
+    font-weight: 900;
+    margin-bottom: 3rem;
+    position: relative;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, 
+        #ff0000 0%, 
+        #ff8000 8%, 
+        #ffff00 16%, 
+        #80ff00 24%, 
+        #00ff00 32%, 
+        #00ff80 40%, 
+        #00ffff 48%, 
+        #0080ff 56%, 
+        #0000ff 64%, 
+        #8000ff 72%, 
+        #ff00ff 80%, 
+        #ff0080 88%, 
+        #ff0000 96%, 
+        #ffffff 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    background-size: 200% 200%;
+    animation: gradientShift 30s ease-in-out infinite;
+    text-shadow: 
+        0 0 20px rgba(255, 255, 255, 0.4),
+        0 0 40px rgba(255, 0, 255, 0.3);
+    filter: drop-shadow(0 2px 10px rgba(255, 255, 255, 0.2));
+}
+
+.page-title::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 6px;
+    background: linear-gradient(90deg, 
+        transparent 0%, 
+        rgba(255, 0, 255, 0.3) 20%, 
+        rgba(0, 255, 255, 0.8) 50%, 
+        rgba(255, 255, 0, 0.3) 80%, 
+        transparent 100%);
+    border-radius: 3px;
+    opacity: 0.8;
+    animation: lineGlow 6s ease-in-out infinite;
+}
+
+.page-title::after {
+    content: '🧬';
+    position: absolute;
+    top: -15px;
+    right: -30px;
+    font-size: 2.5rem;
+    animation: dnaFloat 8s ease-in-out infinite;
+    filter: drop-shadow(0 0 10px rgba(255, 0, 255, 0.6));
+}
+
+.page-title:hover {
+    transform: scale(1.02);
+    transition: transform 0.3s ease;
+}
+
+@keyframes gradientShift {
+    0%, 100% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+}
+
+@keyframes lineGlow {
+    0%, 100% {
+        opacity: 0.6;
+        transform: translateX(-50%) scaleX(1);
+    }
+    50% {
+        opacity: 1;
+        transform: translateX(-50%) scaleX(1.1);
+    }
+}
+
+@keyframes dnaFloat {
+    0%, 100% {
+        transform: translateY(0px) rotate(0deg);
+        opacity: 0.8;
+    }
+    50% {
+        transform: translateY(-10px) rotate(10deg);
+        opacity: 1;
+    }
 }
 
 /* Reads示意图标题 */
 .diagram-title {
     position: absolute;
     color: #1e293b;
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 700;
     margin: 0;
-    top: 15%;
-    left: 11%;
-    padding: 8px 10px;
+    top: 15px;
+    left: 25px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
     z-index: 10;
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #4281e7, #3f10af);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-color: rgba(255, 255, 255, 0.9);
 }
 
 /* Fusion模式勾选框容器 */
@@ -314,11 +462,28 @@ body {
 
 /* 配置区域 */
 .config-section {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.1),
+        0 8px 16px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
     margin-top: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.config-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
 }
 
 /* 配置头部 */
@@ -340,9 +505,22 @@ body {
 
 .config-title {
     color: #1e293b;
-    font-size: 1.5rem;
-    font-weight: 600;
+    font-size: 1.2rem;
+    font-weight: 700;
     margin: 0;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    letter-spacing: 0.5px;
+    background: linear-gradient(135deg, #4281e7, #3f10af);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    background-color: rgba(255, 255, 255, 0.9);
+    display: inline-block;
 }
 
 /* 全局配置按钮 */
@@ -588,11 +766,29 @@ td {
 
 /* 说明文档样式 */
 .documentation {
-    margin-top: 30px;
-    padding: 20px;
-    background: #f8fafc;
-    border-radius: 8px;
+    margin-top: 40px;
+    padding: 30px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
     border-left: 4px solid #3b82f6;
+    box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.1),
+        0 8px 16px rgba(0, 0, 0, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    position: relative;
+    overflow: hidden;
+}
+
+.documentation::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
 }
 
 .documentation h3 {
@@ -1351,14 +1547,14 @@ td {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    overflow: visible;
 }
 
 /* 配置滚动容器 */
 .config-scroll-container {
     flex: 1;
     overflow-y: auto;
-    overflow-x: visible;
+    overflow-x: hidden;
     padding-right: 8px;
     margin-right: -8px;
     max-height: calc(80vh - 200px);
@@ -1429,7 +1625,6 @@ td {
     grid-template-columns: 1fr 1fr;
     gap: 20px;
     padding-bottom: 20px;
-    overflow: visible;
 }
 
 .config-item {
@@ -1469,56 +1664,6 @@ td {
     color: white;
 }
 
-/* 工具提示样式 */
-.help-icon {
-    position: relative;
-}
-
-.help-icon::after {
-    content: attr(data-tooltip);
-    position: fixed;
-    bottom: 125%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(55, 65, 81, 0.95);
-    color: #f9fafb;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 13px;
-    white-space: nowrap;
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease-in-out;
-    z-index: 99999;
-    box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
-    max-width: 300px;
-    min-width: 200px;
-    white-space: normal;
-    text-align: left;
-    line-height: 1.5;
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(75, 85, 99, 0.2);
-}
-
-.help-icon::before {
-    content: '';
-    position: fixed;
-    bottom: 115%;
-    left: 50%;
-    transform: translateX(-50%);
-    border: 6px solid transparent;
-    border-top-color: rgba(55, 65, 81, 0.95);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 0.2s ease-in-out;
-    z-index: 99999;
-}
-
-.help-icon:hover::after,
-.help-icon:hover::before {
-    opacity: 1;
-    visibility: visible;
-}
 
 .config-input, .config-textarea, .config-select {
     padding: 8px 12px;
