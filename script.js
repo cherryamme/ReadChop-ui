@@ -46,6 +46,8 @@ document.addEventListener('DOMContentLoaded', function() {
     refreshDiagram();
     initializeFusionMode();
     initializeOptionsConfigs();
+    // 初始化按钮修改状态指示器
+    updateButtonModificationIndicators();
 });
 
 /**
@@ -115,6 +117,9 @@ function createConfigRow() {
     row.innerHTML = `
         <td class="barcode-label-cell">
             <span class="barcode-text">${barcodeLabel}</span>
+            <button class="arrow-button" onclick="handleArrowClick(this)">
+                <span class="arrow-icon">→</span>
+            </button>
         </td>
         <td>
             <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" class="seq-input" data-type="5seq" rows="3"></textarea>
@@ -371,6 +376,10 @@ function closeOptionsModal() {
     
     optionsModal.style.display = 'none';
     document.body.style.overflow = 'auto';
+    
+    // 更新按钮状态指示器
+    updateOptionsButtonsModificationIndicators();
+    updateCodeAndDownloadButtonsIndicators();
 }
 
 // 选项配置数据管理
@@ -712,6 +721,10 @@ function closeGlobalConfigModal() {
     modal.style.display = 'none';
     // 保存配置
     saveGlobalConfig();
+    
+    // 更新按钮状态指示器
+    updateGlobalConfigButtonIndicator();
+    updateCodeAndDownloadButtonsIndicators();
 }
 
 // 全局配置数据管理
@@ -760,6 +773,120 @@ function isDefaultValue(elementId, value) {
     } else {
         return value === defaultValue.toString();
     }
+}
+
+// 检测全局配置是否有用户自定义修改
+function hasGlobalConfigChanges() {
+    const currentConfig = getCurrentGlobalConfig();
+    const defaults = defaultConfig;
+    
+    return currentConfig.threads !== defaults.threads ||
+           currentConfig.minLength !== defaults.minLength ||
+           currentConfig.windowSize !== defaults.windowSize ||
+           currentConfig.writeType !== defaults.writeType ||
+           currentConfig.shift !== defaults.shift ||
+           currentConfig.maxdist !== defaults.maxdist ||
+           currentConfig.idSep !== defaults.idSep ||
+           currentConfig.trimN !== defaults.trimN ||
+           currentConfig.num !== defaults.num ||
+           currentConfig.pos !== defaults.pos ||
+           (currentConfig.fusionModeEnabled && currentConfig.fusion.trim()) ||
+           currentConfig.fusionErrrate !== defaults.fusionErrrate;
+}
+
+// 检测选项配置是否有用户自定义修改
+function hasOptionsConfigChanges() {
+    const defaultOptions = defaultOptionsConfig;
+    
+    // 检查所有行的选项配置
+    for (let i = 0; i < rowCount; i++) {
+        const options = getOptionsConfig(i);
+        if (options.patternErrate5 !== defaultOptions.patternErrate5 ||
+            options.patternErrate3 !== defaultOptions.patternErrate3 ||
+            options.match !== defaultOptions.match) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// 检测是否有任何配置修改
+function hasAnyConfigChanges() {
+    return hasGlobalConfigChanges() || hasOptionsConfigChanges();
+}
+
+// 更新按钮的修改状态指示器
+// 更新全局配置按钮的修改状态指示器
+function updateGlobalConfigButtonIndicator() {
+    const globalConfigBtn = document.querySelector('.global-config-btn');
+    
+    if (globalConfigBtn) {
+        if (hasGlobalConfigChanges()) {
+            globalConfigBtn.classList.add('has-modifications');
+            globalConfigBtn.setAttribute('data-has-changes', 'true');
+        } else {
+            globalConfigBtn.classList.remove('has-modifications');
+            globalConfigBtn.setAttribute('data-has-changes', 'false');
+        }
+    }
+}
+
+// 更新显示代码和下载配置按钮的修改状态指示器
+function updateCodeAndDownloadButtonsIndicators() {
+    const showCodeBtn = document.querySelector('.show-code-btn');
+    const downloadConfigBtn = document.querySelector('.download-config-btn');
+    
+    const hasChanges = hasAnyConfigChanges();
+    
+    // 更新显示代码按钮
+    if (showCodeBtn) {
+        if (hasChanges) {
+            showCodeBtn.classList.add('has-modifications');
+            showCodeBtn.setAttribute('data-has-changes', 'true');
+        } else {
+            showCodeBtn.classList.remove('has-modifications');
+            showCodeBtn.setAttribute('data-has-changes', 'false');
+        }
+    }
+    
+    // 更新下载配置按钮
+    if (downloadConfigBtn) {
+        if (hasChanges) {
+            downloadConfigBtn.classList.add('has-modifications');
+            downloadConfigBtn.setAttribute('data-has-changes', 'true');
+        } else {
+            downloadConfigBtn.classList.remove('has-modifications');
+            downloadConfigBtn.setAttribute('data-has-changes', 'false');
+        }
+    }
+}
+
+// 更新所有按钮的修改状态指示器（保留原函数名以兼容现有调用）
+function updateButtonModificationIndicators() {
+    updateGlobalConfigButtonIndicator();
+    updateCodeAndDownloadButtonsIndicators();
+    updateOptionsButtonsModificationIndicators();
+}
+
+// 更新选项按钮的修改状态指示器
+function updateOptionsButtonsModificationIndicators() {
+    const optionsButtons = document.querySelectorAll('.options-btn');
+    
+    optionsButtons.forEach((button, index) => {
+        const options = getOptionsConfig(index);
+        const defaultOptions = defaultOptionsConfig;
+        const hasChanges = options.patternErrate5 !== defaultOptions.patternErrate5 ||
+                          options.patternErrate3 !== defaultOptions.patternErrate3 ||
+                          options.match !== defaultOptions.match;
+        
+        if (hasChanges) {
+            button.classList.add('has-modifications');
+            button.setAttribute('data-has-changes', 'true');
+        } else {
+            button.classList.remove('has-modifications');
+            button.setAttribute('data-has-changes', 'false');
+        }
+    });
 }
 
 // 更新输入框样式类
@@ -1640,4 +1767,167 @@ function showDownloadSuccessToast() {
             }
         }, 400);
     }, 3000);
+}
+
+// 处理箭头按钮点击事件
+function handleArrowClick(button) {
+    const row = button.closest('tr');
+    const rowIndex = Array.from(tableBody.children).indexOf(row);
+    
+    // 获取当前行的5tag、5seq、3tag、3seq输入框
+    const tag5Input = row.querySelector('textarea[data-type="5tag"]');
+    const seq5Input = row.querySelector('textarea[data-type="5seq"]');
+    const tag3Input = row.querySelector('textarea[data-type="3tag"]');
+    const seq3Input = row.querySelector('textarea[data-type="3seq"]');
+    
+    let hasContent = false;
+    
+    // 处理5seq到3seq的反向互补填充
+    if (seq5Input && seq3Input) {
+        const seq5Content = seq5Input.value.trim();
+        if (seq5Content) {
+            const reverseComplement = getReverseComplement(seq5Content);
+            seq3Input.value = reverseComplement;
+            seq3Input.dispatchEvent(new Event('input', { bubbles: true }));
+            hasContent = true;
+            console.log(`已将第 ${rowIndex + 1} 行的5seq内容反向互补后填充到3seq`);
+        }
+    }
+    
+    // 处理5tag到3tag的Rev-前缀填充
+    if (tag5Input && tag3Input) {
+        const tag5Content = tag5Input.value.trim();
+        if (tag5Content) {
+            const revTag = getRevTag(tag5Content);
+            tag3Input.value = revTag;
+            tag3Input.dispatchEvent(new Event('input', { bubbles: true }));
+            hasContent = true;
+            console.log(`已将第 ${rowIndex + 1} 行的5tag内容添加Rev-前缀后填充到3tag`);
+        }
+    }
+    if (hasContent) {
+        // 显示成功提示
+        showArrowCopySuccessToast();
+    } else {
+        // 如果5tag和5seq都为空，显示提示
+        showArrowEmptyToast();
+    }
+}
+
+// 获取DNA序列的反向互补序列
+function getReverseComplement(sequence) {
+    // 将输入按行分割
+    const lines = sequence.split('\n');
+    
+    // 处理每一行
+    const processedLines = lines.map(line => {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) return '';
+        
+        // 转换为大写
+        let upperLine = trimmedLine.toUpperCase();
+        
+        // 进行反向互补转换
+        let reverseComplement = '';
+        for (let i = upperLine.length - 1; i >= 0; i--) {
+            const char = upperLine[i];
+            switch (char) {
+                case 'A':
+                    reverseComplement += 'T';
+                    break;
+                case 'T':
+                    reverseComplement += 'A';
+                    break;
+                case 'G':
+                    reverseComplement += 'C';
+                    break;
+                case 'C':
+                    reverseComplement += 'G';
+                    break;
+                default:
+                    reverseComplement += char; // 保持非DNA字符不变
+            }
+        }
+        
+        return reverseComplement;
+    });
+    
+    // 重新组合为多行字符串
+    return processedLines.join('\n');
+}
+
+// 获取添加Rev-前缀的标签
+function getRevTag(tagContent) {
+    // 将输入按行分割
+    const lines = tagContent.split('\n');
+    
+    // 处理每一行
+    const processedLines = lines.map(line => {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) return '';
+        
+        // 为每一行添加Rev-前缀
+        return 'Rev-' + trimmedLine;
+    });
+    
+    // 重新组合为多行字符串
+    return processedLines.join('\n');
+}
+
+// 显示箭头复制成功提示
+function showArrowCopySuccessToast() {
+    const toast = document.createElement('div');
+    toast.className = 'copy-success-toast';
+    toast.innerHTML = `
+        <div class="toast-content">
+            <span class="toast-icon">✓</span>
+            <span class="toast-message">3'端反向互补填充完成！</span>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // 显示提示框
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    // 2秒后自动隐藏并移除
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                document.body.removeChild(toast);
+            }
+        }, 400);
+    }, 2000);
+}
+
+// 显示箭头空内容提示
+function showArrowEmptyToast() {
+    const toast = document.createElement('div');
+    toast.className = 'delete-warning-toast';
+    toast.innerHTML = `
+        <div class="toast-content">
+            <span class="toast-icon">⚠</span>
+            <span class="toast-message">5'标签内容为空，无法复制！</span>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // 显示提示框
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    // 2秒后自动隐藏并移除
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                document.body.removeChild(toast);
+            }
+        }, 400);
+    }, 2000);
 }

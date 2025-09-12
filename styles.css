@@ -198,6 +198,40 @@ body {
     }
 }
 
+/* 配置修改状态动画效果 */
+@keyframes configPulse {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+    }
+    50% {
+        transform: scale(1.02);
+        box-shadow: 0 6px 16px rgba(245, 158, 11, 0.6);
+    }
+}
+
+@keyframes optionsPulse {
+    0%, 100% {
+        transform: scale(1);
+        background: rgba(245, 158, 11, 0.1);
+    }
+    50% {
+        transform: scale(1.05);
+        background: rgba(245, 158, 11, 0.2);
+    }
+}
+
+@keyframes configBadgePulse {
+    0%, 100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.2);
+        opacity: 0.8;
+    }
+}
+
 
 
 /* 页面主标题 */
@@ -325,12 +359,45 @@ body {
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
+    position: relative;
 }
 
 .global-config-btn:hover {
     background: #2563eb;
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* 全局配置按钮修改状态指示器 */
+.global-config-btn.has-modifications {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    animation: configPulse 2s ease-in-out infinite;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+}
+
+.global-config-btn.has-modifications:hover {
+    background: linear-gradient(135deg, #d97706, #b45309);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(245, 158, 11, 0.5);
+}
+
+.global-config-btn.has-modifications::after {
+    content: '!';
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #ef4444;
+    color: white;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    animation: configBadgePulse 1.5s ease-in-out infinite;
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.4);
 }
 
 .settings-icon {
@@ -352,6 +419,7 @@ body {
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
+    position: relative;
 }
 
 .show-code-btn:hover {
@@ -359,6 +427,7 @@ body {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
 }
+
 
 .code-icon {
     font-size: 18px;
@@ -379,6 +448,7 @@ body {
     font-weight: 500;
     cursor: pointer;
     transition: all 0.2s ease;
+    position: relative;
 }
 
 .download-config-btn:hover {
@@ -386,6 +456,7 @@ body {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
 }
+
 
 .download-icon {
     font-size: 18px;
@@ -423,6 +494,11 @@ td {
     font-weight: 600;
     text-align: center;
     min-width: 100px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
 }
 
 .barcode-text {
@@ -433,6 +509,80 @@ td {
     background: #e2e8f0;
     border-radius: 6px;
     display: inline-block;
+}
+
+/* 箭头按钮样式 */
+.arrow-button {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 4px rgba(59, 130, 246, 0.2);
+    position: relative;
+}
+
+.arrow-button:hover {
+    background: #1e40af;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px rgba(30, 64, 175, 0.4);
+}
+
+.arrow-button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(30, 64, 175, 0.3);
+}
+
+.arrow-icon {
+    font-size: 16px;
+    font-weight: bold;
+    color: white;
+}
+
+/* 箭头按钮tooltip样式 */
+.arrow-button::before {
+    content: "5'seq反向互补填充3'seq，5'tag添加Rev-前缀填充3'tag";
+    position: absolute;
+    bottom: 120%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    z-index: 1000;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.arrow-button::after {
+    content: "";
+    position: absolute;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #1f2937;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.2s ease;
+    z-index: 1000;
+}
+
+.arrow-button:hover::before,
+.arrow-button:hover::after {
+    opacity: 1;
+    visibility: visible;
 }
 
 /* 说明文档样式 */
@@ -518,11 +668,43 @@ td {
 
 .options-btn {
     color: #64748b;
+    position: relative;
 }
 
 .options-btn:hover {
     background: #f1f5f9;
     color: #3b82f6;
+}
+
+/* 选项按钮修改状态指示器 */
+.options-btn.has-modifications {
+    color: #f59e0b;
+    background: rgba(245, 158, 11, 0.1);
+    animation: optionsPulse 2s ease-in-out infinite;
+}
+
+.options-btn.has-modifications:hover {
+    background: rgba(245, 158, 11, 0.2);
+    color: #d97706;
+}
+
+.options-btn.has-modifications::after {
+    content: '!';
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #ef4444;
+    color: white;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: bold;
+    animation: configBadgePulse 1.5s ease-in-out infinite;
+    box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
 }
 
 .delete-btn {
