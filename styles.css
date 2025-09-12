@@ -545,6 +545,54 @@ td {
     color: white;
 }
 
+/* 工具提示样式 */
+.help-icon {
+    position: relative;
+}
+
+.help-icon::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #1f2937;
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    max-width: 200px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.4;
+}
+
+.help-icon::before {
+    content: '';
+    position: absolute;
+    bottom: 115%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 5px solid transparent;
+    border-top-color: #1f2937;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.help-icon:hover::after,
+.help-icon:hover::before {
+    opacity: 1;
+    visibility: visible;
+}
+
 .config-input, .config-textarea, .config-select {
     padding: 8px 12px;
     border: 1px solid #d1d5db;
@@ -624,6 +672,97 @@ td {
         font-size: 13px;
         padding: 6px 10px;
     }
+}
+
+/* 选项配置网格布局 */
+.options-config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 600px;
+}
+
+/* 响应式调整 - 选项配置 */
+@media (max-width: 768px) {
+    .options-config-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .options-config-item {
+        gap: 6px;
+    }
+    
+    .options-config-label {
+        font-size: 13px;
+    }
+    
+    .options-config-input, .options-config-select {
+        font-size: 13px;
+        padding: 6px 10px;
+    }
+}
+
+.options-config-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.options-config-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: #374151;
+    position: relative;
+    font-size: 14px;
+}
+
+.options-config-input, .options-config-select {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    background: white;
+    color: #9ca3af;
+}
+
+.options-config-input.default-value, .options-config-select.default-value {
+    color: #9ca3af;
+}
+
+.options-config-input.user-input, .options-config-select.user-input {
+    color: #374151;
+}
+
+.options-config-input:focus, .options-config-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.options-config-input.default-value:focus, .options-config-select.default-value:focus {
+    color: #9ca3af;
+}
+
+.options-config-input.user-input:focus, .options-config-select.user-input:focus {
+    color: #374151;
+}
+
+.options-config-input::placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.options-config-select {
+    cursor: pointer;
+    color: #9ca3af;
+}
+
+.options-config-select option {
+    color: #374151;
 }
 
 /* 配置弹窗底部按钮区域 */

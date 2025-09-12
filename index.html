@@ -148,7 +148,33 @@
                 <button class="close-btn" onclick="closeOptionsModal()">&times;</button>
             </div>
             <div class="modal-body">
-                <p>选项配置功能待实现...</p>
+                <div class="options-config-grid">
+                    <!-- 第一行 -->
+                    <div class="options-config-item">
+                        <label class="options-config-label">
+                            pattern-errate
+                            <span class="help-icon" title="Pattern error rate">?</span>
+                        </label>
+                        <input type="number" class="options-config-input" id="patternErrate" value="0.2" step="0.1" placeholder="0.2">
+                    </div>
+                    <div class="options-config-item">
+                        <label class="options-config-label">
+                            match
+                            <span class="help-icon" title="Pattern match type for splitting">?</span>
+                        </label>
+                        <select class="options-config-select" id="match">
+                            <option value="single" selected>single</option>
+                            <option value="multiple">dual</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- 重置配置按钮 -->
+                <div class="config-footer">
+                    <button class="reset-config-btn" onclick="resetOptionsConfig()">
+                        <span class="reset-icon">↺</span>
+                        重置配置
+                    </button>
+                </div>
             </div>
         </div>
     </div>

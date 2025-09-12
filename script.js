@@ -1,3 +1,4 @@
+
 // 全局变量
 let rowCount = 1;
 const maxRows = 3;
@@ -32,6 +33,8 @@ document.addEventListener('DOMContentLoaded', function() {
     refreshDiagram();
     // 初始化fusion模式
     initializeFusionMode();
+    // 初始化选项配置
+    initializeOptionsConfigs();
 });
 
 // 设置事件监听器
@@ -169,7 +172,7 @@ function collectConfigData() {
     const rows = tableBody.querySelectorAll('.config-row');
     const configData = [];
     
-    rows.forEach(row => {
+    rows.forEach((row, index) => {
         const inputs = row.querySelectorAll('textarea');
         const data = {};
         
@@ -179,6 +182,9 @@ function collectConfigData() {
             // 将多行文本转换为数组，过滤空行
             data[type] = value ? value.split('\n').filter(line => line.trim()) : [];
         });
+        
+        // 添加选项配置
+        data.options = getOptionsConfig(index);
         
         configData.push(data);
     });
@@ -384,7 +390,12 @@ function openOptionsModal(button) {
     const row = button.closest('tr');
     const rowIndex = Array.from(tableBody.children).indexOf(row);
     
-    // 这里可以添加特定行的选项逻辑
+    // 存储当前编辑的行索引
+    optionsModal.dataset.rowIndex = rowIndex;
+    
+    // 加载当前行的选项配置
+    loadOptionsConfig(rowIndex);
+    
     console.log(`打开第 ${rowIndex + 1} 行的选项弹窗`);
     
     optionsModal.style.display = 'block';
@@ -393,8 +404,139 @@ function openOptionsModal(button) {
 
 // 关闭选项弹窗
 function closeOptionsModal() {
+    // 保存当前行的选项配置
+    const rowIndex = optionsModal.dataset.rowIndex;
+    if (rowIndex !== undefined) {
+        saveOptionsConfig(parseInt(rowIndex));
+    }
+    
     optionsModal.style.display = 'none';
     document.body.style.overflow = 'auto';
+}
+
+// 选项配置数据管理
+let optionsConfigs = {};
+
+// 默认选项配置
+const defaultOptionsConfig = {
+    patternErrate: 0.2,
+    match: 'single'
+};
+
+// 加载选项配置
+function loadOptionsConfig(rowIndex) {
+    const config = optionsConfigs[rowIndex] || { ...defaultOptionsConfig };
+    
+    // 更新UI
+    const patternErrateInput = document.getElementById('patternErrate');
+    const matchSelect = document.getElementById('match');
+    
+    if (patternErrateInput) {
+        patternErrateInput.value = config.patternErrate;
+        updateOptionsInputStyle('patternErrate', config.patternErrate);
+    }
+    
+    if (matchSelect) {
+        matchSelect.value = config.match;
+        updateOptionsInputStyle('match', config.match);
+    }
+    
+    // 添加事件监听器
+    addOptionsEventListeners();
+}
+
+// 保存选项配置
+function saveOptionsConfig(rowIndex) {
+    const patternErrateInput = document.getElementById('patternErrate');
+    const matchSelect = document.getElementById('match');
+    
+    if (patternErrateInput && matchSelect) {
+        optionsConfigs[rowIndex] = {
+            patternErrate: parseFloat(patternErrateInput.value) || 0.2,
+            match: matchSelect.value
+        };
+        
+        // 保存到localStorage
+        localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
+        
+        console.log(`已保存第 ${rowIndex + 1} 行的选项配置:`, optionsConfigs[rowIndex]);
+    }
+}
+
+// 检测选项值是否为默认值
+function isOptionsDefaultValue(elementId, value) {
+    const defaultValue = defaultOptionsConfig[elementId];
+    if (elementId === 'patternErrate') {
+        return parseFloat(value) === defaultValue;
+    } else {
+        return value === defaultValue.toString();
+    }
+}
+
+// 更新选项输入框样式
+function updateOptionsInputStyle(elementId, value) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    // 移除现有的样式类
+    element.classList.remove('default-value', 'user-input');
+    
+    // 根据是否为默认值添加相应的类
+    if (isOptionsDefaultValue(elementId, value)) {
+        element.classList.add('default-value');
+    } else {
+        element.classList.add('user-input');
+    }
+}
+
+// 添加选项事件监听器
+function addOptionsEventListeners() {
+    const patternErrateInput = document.getElementById('patternErrate');
+    const matchSelect = document.getElementById('match');
+    
+    if (patternErrateInput) {
+        patternErrateInput.removeEventListener('input', handleOptionsInput);
+        patternErrateInput.addEventListener('input', handleOptionsInput);
+    }
+    
+    if (matchSelect) {
+        matchSelect.removeEventListener('change', handleOptionsInput);
+        matchSelect.addEventListener('change', handleOptionsInput);
+    }
+}
+
+// 处理选项输入变化
+function handleOptionsInput(event) {
+    const element = event.target;
+    const elementId = element.id;
+    let value;
+    
+    if (elementId === 'patternErrate') {
+        value = parseFloat(element.value) || 0;
+    } else {
+        value = element.value;
+    }
+    
+    // 更新样式
+    updateOptionsInputStyle(elementId, value);
+}
+
+// 获取选项配置
+function getOptionsConfig(rowIndex) {
+    return optionsConfigs[rowIndex] || { ...defaultOptionsConfig };
+}
+
+// 初始化选项配置
+function initializeOptionsConfigs() {
+    const saved = localStorage.getItem('jasperOptionsConfigs');
+    if (saved) {
+        try {
+            optionsConfigs = JSON.parse(saved);
+        } catch (e) {
+            console.error('解析选项配置失败:', e);
+            optionsConfigs = {};
+        }
+    }
 }
 
 // 点击弹窗外部关闭
@@ -770,6 +912,37 @@ function resetGlobalConfig() {
     localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
     
     console.log('配置已重置为默认值');
+    
+    // 显示重置成功提示
+    showResetSuccessToast();
+}
+
+// 获取当前选项配置的行索引
+function getCurrentOptionsRowIndex() {
+    const rowIndex = optionsModal.dataset.rowIndex;
+    return rowIndex !== undefined ? parseInt(rowIndex) : -1;
+}
+
+// 重置选项配置
+function resetOptionsConfig() {
+    const currentRowIndex = getCurrentOptionsRowIndex();
+    if (currentRowIndex === -1) return;
+    
+    // 重置为默认值
+    optionsConfigs[currentRowIndex] = { ...defaultOptionsConfig };
+    
+    // 更新UI
+    document.getElementById('patternErrate').value = defaultOptionsConfig.patternErrate;
+    document.getElementById('match').value = defaultOptionsConfig.match;
+    
+    // 更新输入框样式为默认值样式
+    updateOptionsInputStyle('patternErrate', defaultOptionsConfig.patternErrate);
+    updateOptionsInputStyle('match', defaultOptionsConfig.match);
+    
+    // 保存到localStorage
+    localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
+    
+    console.log(`第${currentRowIndex + 1}行的选项配置已重置为默认值`);
     
     // 显示重置成功提示
     showResetSuccessToast();
