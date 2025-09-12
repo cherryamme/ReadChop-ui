@@ -89,6 +89,8 @@ function addNewRow() {
     
     // 更新barcode框的显示状态
     updateBarcodeVisibility(rowCount);
+    // 重新计算并更新所有行的barcode标签
+    updateBarcodeLabels();
     const configData = collectConfigData();
     updateScissorsDisplay(configData);
     
@@ -160,6 +162,8 @@ function deleteRow(button) {
         updateAddButtonState();
         // 更新barcode框的显示状态
         updateBarcodeVisibility(rowCount);
+        // 重新计算并更新所有行的barcode标签
+        updateBarcodeLabels();
     }, 300);
 }
 
@@ -172,6 +176,20 @@ function updateAddButtonState() {
         addRowBtn.disabled = false;
         addRowBtn.title = '添加新行';
     }
+}
+
+// 更新所有行的barcode标签
+function updateBarcodeLabels() {
+    const rows = tableBody.querySelectorAll('.config-row');
+    rows.forEach((row, index) => {
+        const barcodeTextElement = row.querySelector('.barcode-text');
+        if (barcodeTextElement) {
+            const barcodeLabel = `Barcode${index + 1}`;
+            barcodeTextElement.textContent = barcodeLabel;
+        }
+    });
+    
+    console.log(`已更新所有行的barcode标签，当前共${rows.length}行`);
 }
 
 // 刷新示意图
@@ -208,15 +226,9 @@ function collectConfigData() {
 
 // 更新序列结构显示
 function updateSequenceDisplay(configData) {
-    const sequences5 = configData.map(item => item['5seq']).filter(seq => seq.length > 0);
-    const sequences3 = configData.map(item => item['3seq']).filter(seq => seq.length > 0);
-    
-    updateBarcodeDisplay(sequences5, sequences3);
     updateBarcodeVisibility(configData.length);
     
     console.log('当前配置:', {
-        sequences5,
-        sequences3,
         totalRows: configData.length
     });
 }
@@ -295,60 +307,6 @@ function updateScissorsDisplay(configData) {
     console.log('=== 剪刀显示更新完成 ===');
 }
 
-// 更新Barcode框显示
-function updateBarcodeDisplay(sequences5, sequences3) {
-    // 更新左侧Barcode（基于5'序列）
-    if (sequences5.length > 0) {
-        const barcode5 = generateBarcodeFromSequence(sequences5[0][0]);
-        barcodeElements.left.textContent = barcode5;
-    } else {
-        barcodeElements.left.textContent = 'Barcode1';
-    }
-    
-    // 更新右侧Barcode（基于3'序列）
-    if (sequences3.length > 0) {
-        const barcode3 = generateBarcodeFromSequence(sequences3[0][0]);
-        barcodeElements.right.textContent = barcode3;
-    } else {
-        barcodeElements.right.textContent = 'Barcode2';
-    }
-    
-    // 更新Barcode2和Barcode3
-    updateBarcodeLabels(sequences5, sequences3);
-}
-
-// 更新Barcode标签
-function updateBarcodeLabels(sequences5, sequences3) {
-    // 更新Barcode2
-    if (sequences5.length > 1) {
-        const barcode2 = generateBarcodeFromSequence(sequences5[1][0]);
-        barcodeElements.barcode2LeftLabel.textContent = barcode2;
-    } else {
-        barcodeElements.barcode2LeftLabel.textContent = 'Barcode2';
-    }
-    
-    if (sequences3.length > 1) {
-        const barcode2 = generateBarcodeFromSequence(sequences3[1][0]);
-        barcodeElements.barcode2RightLabel.textContent = barcode2;
-    } else {
-        barcodeElements.barcode2RightLabel.textContent = 'Barcode2';
-    }
-    
-    // 更新Barcode3
-    if (sequences5.length > 2) {
-        const barcode3 = generateBarcodeFromSequence(sequences5[2][0]);
-        barcodeElements.barcode3LeftLabel.textContent = barcode3;
-    } else {
-        barcodeElements.barcode3LeftLabel.textContent = 'Barcode3';
-    }
-    
-    if (sequences3.length > 2) {
-        const barcode3 = generateBarcodeFromSequence(sequences3[2][0]);
-        barcodeElements.barcode3RightLabel.textContent = barcode3;
-    } else {
-        barcodeElements.barcode3RightLabel.textContent = 'Barcode3';
-    }
-}
 
 // 根据配置行数显示/隐藏barcode2和barcode3
 function updateBarcodeVisibility(rowCount) {
