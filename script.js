@@ -114,7 +114,7 @@ function createConfigRow() {
         </td>
         <td>
             <button class="delete-btn" onclick="deleteRow(this)">
-                <span class="trash-icon">🗑</span>
+                <span class="trash-icon">✕</span>
             </button>
         </td>
     `;
@@ -419,21 +419,34 @@ let optionsConfigs = {};
 
 // 默认选项配置
 const defaultOptionsConfig = {
-    patternErrate: 0.2,
+    patternErrate5: 0.2,
+    patternErrate3: 0.2,
     match: 'single'
 };
+
+// 验证错误率值
+function validateErrorRate(value) {
+    const num = parseFloat(value);
+    return !isNaN(num) && num >= 0 && num <= 1;
+}
 
 // 加载选项配置
 function loadOptionsConfig(rowIndex) {
     const config = optionsConfigs[rowIndex] || { ...defaultOptionsConfig };
     
     // 更新UI
-    const patternErrateInput = document.getElementById('patternErrate');
+    const patternErrate5Input = document.getElementById('patternErrate5');
+    const patternErrate3Input = document.getElementById('patternErrate3');
     const matchSelect = document.getElementById('match');
     
-    if (patternErrateInput) {
-        patternErrateInput.value = config.patternErrate;
-        updateOptionsInputStyle('patternErrate', config.patternErrate);
+    if (patternErrate5Input) {
+        patternErrate5Input.value = config.patternErrate5;
+        updateOptionsInputStyle('patternErrate5', config.patternErrate5);
+    }
+    
+    if (patternErrate3Input) {
+        patternErrate3Input.value = config.patternErrate3;
+        updateOptionsInputStyle('patternErrate3', config.patternErrate3);
     }
     
     if (matchSelect) {
@@ -447,12 +460,30 @@ function loadOptionsConfig(rowIndex) {
 
 // 保存选项配置
 function saveOptionsConfig(rowIndex) {
-    const patternErrateInput = document.getElementById('patternErrate');
+    const patternErrate5Input = document.getElementById('patternErrate5');
+    const patternErrate3Input = document.getElementById('patternErrate3');
     const matchSelect = document.getElementById('match');
     
-    if (patternErrateInput && matchSelect) {
+    if (patternErrate5Input && patternErrate3Input && matchSelect) {
+        const patternErrate5Value = parseFloat(patternErrate5Input.value);
+        const patternErrate3Value = parseFloat(patternErrate3Input.value);
+        
+        // 验证错误率值
+        if (!validateErrorRate(patternErrate5Value)) {
+            alert('5\'端错误率格式错误！请输入0-1之间的数值');
+            patternErrate5Input.focus();
+            return false;
+        }
+        
+        if (!validateErrorRate(patternErrate3Value)) {
+            alert('3\'端错误率格式错误！请输入0-1之间的数值');
+            patternErrate3Input.focus();
+            return false;
+        }
+        
         optionsConfigs[rowIndex] = {
-            patternErrate: parseFloat(patternErrateInput.value) || 0.2,
+            patternErrate5: patternErrate5Value,
+            patternErrate3: patternErrate3Value,
             match: matchSelect.value
         };
         
@@ -460,13 +491,15 @@ function saveOptionsConfig(rowIndex) {
         localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
         
         console.log(`已保存第 ${rowIndex + 1} 行的选项配置:`, optionsConfigs[rowIndex]);
+        return true;
     }
+    return false;
 }
 
 // 检测选项值是否为默认值
 function isOptionsDefaultValue(elementId, value) {
     const defaultValue = defaultOptionsConfig[elementId];
-    if (elementId === 'patternErrate') {
+    if (elementId === 'patternErrate5' || elementId === 'patternErrate3') {
         return parseFloat(value) === defaultValue;
     } else {
         return value === defaultValue.toString();
@@ -491,12 +524,18 @@ function updateOptionsInputStyle(elementId, value) {
 
 // 添加选项事件监听器
 function addOptionsEventListeners() {
-    const patternErrateInput = document.getElementById('patternErrate');
+    const patternErrate5Input = document.getElementById('patternErrate5');
+    const patternErrate3Input = document.getElementById('patternErrate3');
     const matchSelect = document.getElementById('match');
     
-    if (patternErrateInput) {
-        patternErrateInput.removeEventListener('input', handleOptionsInput);
-        patternErrateInput.addEventListener('input', handleOptionsInput);
+    if (patternErrate5Input) {
+        patternErrate5Input.removeEventListener('input', handleOptionsInput);
+        patternErrate5Input.addEventListener('input', handleOptionsInput);
+    }
+    
+    if (patternErrate3Input) {
+        patternErrate3Input.removeEventListener('input', handleOptionsInput);
+        patternErrate3Input.addEventListener('input', handleOptionsInput);
     }
     
     if (matchSelect) {
@@ -509,12 +548,20 @@ function addOptionsEventListeners() {
 function handleOptionsInput(event) {
     const element = event.target;
     const elementId = element.id;
-    let value;
+    let value = element.value;
     
-    if (elementId === 'patternErrate') {
-        value = parseFloat(element.value) || 0;
-    } else {
-        value = element.value;
+    // 对于错误率输入框，进行实时格式验证
+    if (elementId === 'patternErrate5' || elementId === 'patternErrate3') {
+        const numValue = parseFloat(value);
+        
+        // 如果输入不为空且格式不正确，添加错误样式
+        if (value && !validateErrorRate(numValue)) {
+            element.style.borderColor = '#dc2626';
+            element.style.backgroundColor = '#fef2f2';
+        } else {
+            element.style.borderColor = '';
+            element.style.backgroundColor = '';
+        }
     }
     
     // 更新样式
@@ -973,11 +1020,13 @@ function resetOptionsConfig() {
     optionsConfigs[currentRowIndex] = { ...defaultOptionsConfig };
     
     // 更新UI
-    document.getElementById('patternErrate').value = defaultOptionsConfig.patternErrate;
+    document.getElementById('patternErrate5').value = defaultOptionsConfig.patternErrate5;
+    document.getElementById('patternErrate3').value = defaultOptionsConfig.patternErrate3;
     document.getElementById('match').value = defaultOptionsConfig.match;
     
     // 更新输入框样式为默认值样式
-    updateOptionsInputStyle('patternErrate', defaultOptionsConfig.patternErrate);
+    updateOptionsInputStyle('patternErrate5', defaultOptionsConfig.patternErrate5);
+    updateOptionsInputStyle('patternErrate3', defaultOptionsConfig.patternErrate3);
     updateOptionsInputStyle('match', defaultOptionsConfig.match);
     
     // 保存到localStorage
@@ -1337,7 +1386,15 @@ function openCodeModal() {
     
     // 生成代码
     const generatedCode = generateJasperCode();
-    codeDisplay.textContent = generatedCode;
+    
+    // 更新代码内容并应用语法高亮
+    const codeElement = codeDisplay.querySelector('code');
+    codeElement.textContent = generatedCode;
+    
+    // 应用Prism.js语法高亮
+    if (typeof Prism !== 'undefined') {
+        Prism.highlightElement(codeElement);
+    }
     
     // 生成配置说明
     const configDesc = generateConfigDescription();
@@ -1468,7 +1525,7 @@ function generateJasperCode() {
         }
         
         // 根据optionsConfigs的行数生成match和pattern-errate参数
-        const defaultOptions = { patternErrate: 0.2, match: 'single' };
+        const defaultOptions = { patternErrate5: 0.2, patternErrate3: 0.2, match: 'single' };
         let matchValues = [];
         let patternErrateValues = [];
         
@@ -1476,12 +1533,13 @@ function generateJasperCode() {
         for (let i = 0; i < configData.length; i++) {
             const options = getOptionsConfig(i);
             matchValues.push(options.match);
-            patternErrateValues.push(options.patternErrate);
+            // 合并5'端和3'端错误率
+            patternErrateValues.push(`${options.patternErrate5},${options.patternErrate3}`);
         }
         
         // 检查是否有非默认值
         let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
-        let hasCustomPatternErrate = patternErrateValues.some(value => value !== defaultOptions.patternErrate);
+        let hasCustomPatternErrate = patternErrateValues.some(value => value !== `${defaultOptions.patternErrate5},${defaultOptions.patternErrate3}`);
         
         // 添加match参数（逗号分隔）
         if (hasCustomMatch) {
@@ -1490,11 +1548,11 @@ function generateJasperCode() {
         
         // 添加pattern-errate参数（逗号分隔）
         if (hasCustomPatternErrate) {
-            params.push(`--pattern-errate ${patternErrateValues.join(',')}`);
+            params.push(`--pattern-errate ${patternErrateValues.join(' ')}`);
         }
     }
     
-    // 添加pattern数据库参数（如果有fusion模式）
+    // 添加fusion参数（如果有fusion模式）
     if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
         params.push(`-f fusion.list`);
     }
@@ -1508,17 +1566,21 @@ function generateJasperCode() {
     }
     
     // 添加输入输出参数
-    commandLines.push('-i <输入文件路径>');
+    commandLines.push('-i input.fq.gz');
     
-    if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
-        commandLines.push('-d pattern.db');
-    }
+    // -d pattern.db 参数是必备的
+    commandLines.push('-d pattern.db');
     
+    // 根据optionsConfigs的行数生成-p参数
     if (configData.length > 0) {
-        commandLines.push('-p CB.list');
+        let barcodeFiles = [];
+        for (let i = 1; i <= configData.length; i++) {
+            barcodeFiles.push(`barcode${i}.list`);
+        }
+        commandLines.push(`-p ${barcodeFiles.join(' ')}`);
     }
     
-    commandLines.push('-o <输出目录路径>');
+    commandLines.push('-o outdir');
     
     // 用换行符连接所有参数
     return commandLines.join(' \\\n  ');
@@ -1615,7 +1677,7 @@ function generateConfigDescription() {
         html += '<ul>';
         
         // 生成选项配置参数列表
-        const defaultOptions = { patternErrate: 0.2, match: 'single' };
+        const defaultOptions = { patternErrate5: 0.2, patternErrate3: 0.2, match: 'single' };
         let matchValues = [];
         let patternErrateValues = [];
         
@@ -1623,12 +1685,13 @@ function generateConfigDescription() {
         for (let i = 0; i < configData.length; i++) {
             const options = getOptionsConfig(i);
             matchValues.push(options.match);
-            patternErrateValues.push(options.patternErrate);
+            // 合并5'端和3'端错误率
+            patternErrateValues.push(`${options.patternErrate5},${options.patternErrate3}`);
         }
         
         // 检查是否有非默认值
         let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
-        let hasCustomPatternErrate = patternErrateValues.some(value => value !== defaultOptions.patternErrate);
+        let hasCustomPatternErrate = patternErrateValues.some(value => value !== `${defaultOptions.patternErrate5},${defaultOptions.patternErrate3}`);
         
         // 显示选项配置参数
         if (hasCustomMatch || hasCustomPatternErrate) {
@@ -1693,7 +1756,8 @@ function generateConfigDescription() {
 // 复制代码到剪贴板
 function copyCode() {
     const codeDisplay = document.getElementById('generatedCode');
-    const code = codeDisplay.textContent;
+    const codeElement = codeDisplay.querySelector('code');
+    const code = codeElement ? codeElement.textContent : codeDisplay.textContent;
     
     // 使用现代剪贴板API
     if (navigator.clipboard && window.isSecureContext) {

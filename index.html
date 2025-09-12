@@ -62,7 +62,7 @@
                         全局配置
                     </button>
                     <button class="show-code-btn" onclick="openCodeModal()">
-                        <span class="code-icon">📄</span>
+                        <span class="code-icon">⧉</span>
                         显示代码
                     </button>
                     <button class="download-config-btn" onclick="downloadConfig()">
@@ -113,7 +113,7 @@
                             </td>
                             <td>
                                 <button class="delete-btn" onclick="deleteRow(this)">
-                                    <span class="trash-icon">🗑</span>
+                                    <span class="trash-icon">✕</span>
                                 </button>
                             </td>
                         </tr>
@@ -162,11 +162,19 @@
                     <!-- 第一行 -->
                     <div class="options-config-item">
                         <label class="options-config-label">
-                            pattern-errate
-                            <span class="help-icon" data-tooltip="Pattern error rate">?</span>
+                            5'端错误率
+                            <span class="help-icon" data-tooltip="5'端模式错误率">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate" value="0.2" step="0.1"
-                            placeholder="0.2">
+                        <input type="number" class="options-config-input" id="patternErrate5" value="0.2"
+                            placeholder="0.2" min="0" max="1" step="0.1">
+                    </div>
+                    <div class="options-config-item">
+                        <label class="options-config-label">
+                            3'端错误率
+                            <span class="help-icon" data-tooltip="3'端模式错误率">?</span>
+                        </label>
+                        <input type="number" class="options-config-input" id="patternErrate3" value="0.2"
+                            placeholder="0.2" min="0" max="1" step="0.1">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
@@ -337,11 +345,11 @@
             </div>
             <div class="modal-body">
                 <div class="code-container">
-                    <pre id="generatedCode" class="code-display"></pre>
+                    <pre id="generatedCode" class="code-display line-numbers"><code class="language-bash"></code></pre>
                 </div>
                 <div class="code-footer">
                     <button class="copy-code-btn" onclick="copyCode()">
-                        <span class="copy-icon">📋</span>
+                        <span class="copy-icon">⎘</span>
                         复制代码
                     </button>
                 </div>
@@ -380,6 +388,13 @@
         </div>
     </div>
 
+    <!-- Prism.js 语法高亮库 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
+    
     <script src="script.js"></script>
 </body>
 

@@ -257,6 +257,7 @@ body {
 
 .settings-icon {
     font-size: 18px;
+    color: white;
 }
 
 /* 显示代码按钮 */
@@ -283,6 +284,7 @@ body {
 
 .code-icon {
     font-size: 18px;
+    color: white;
 }
 
 /* 配置下载按钮 */
@@ -309,6 +311,7 @@ body {
 
 .download-icon {
     font-size: 18px;
+    color: white;
 }
 
 /* 配置表格区域 */
@@ -454,7 +457,8 @@ td {
 }
 
 .gear-icon, .trash-icon {
-    font-size: 16px;
+    font-size: 24px;
+    color: inherit;
 }
 
 /* 添加行按钮 */
@@ -483,6 +487,7 @@ td {
 
 .plus-icon {
     font-weight: bold;
+    color: white;
 }
 
 /* 弹窗样式 */
@@ -522,48 +527,317 @@ td {
 
 /* 代码弹窗特殊样式 */
 .code-modal {
-    max-width: 800px;
-    width: 90%;
-    height: 80vh;
-    margin: 10vh auto;
+    max-width: 900px;
+    width: 95%;
+    height: 85vh;
+    margin: 7.5vh auto;
     display: flex;
     flex-direction: column;
     overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95);
+}
+
+/* 代码弹窗头部样式 */
+.code-modal .modal-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 16px 16px 0 0;
+    padding: 20px 24px;
+    border-bottom: none;
+}
+
+.code-modal .modal-header h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.code-modal .modal-header h3::before {
+    content: '⚡';
+    font-size: 20px;
+}
+
+.code-modal .close-btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    color: white;
+    font-size: 24px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.code-modal .close-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    transform: scale(1.1);
+}
+
+/* 代码信息区域 */
+.code-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.language-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    backdrop-filter: blur(10px);
 }
 
 /* 代码弹窗的modal-body特殊样式 */
 .code-modal .modal-body {
     overflow-y: auto;
     overflow-x: hidden;
-    padding-right: 8px;
-    margin-right: 8px;
+    padding: 24px;
+    background: #f8fafc;
+    border-radius: 0 0 16px 16px;
 }
 
 /* 代码容器 */
 .code-container {
-    background: #1e293b;
-    border-radius: 8px;
-    padding: 20px;
+    background: #2D2D2D;
+    border-radius: 12px;
+    padding: 0;
     margin-bottom: 20px;
-    overflow-x: auto;
-    overflow-y: visible;
-    max-height: 400px;
+    overflow: hidden;
+    max-height: 500px;
     border: 1px solid #334155;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    position: relative;
+}
+
+/* 代码容器头部 */
+.code-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background: #2D2D2D;
+    opacity: 0;
+    z-index: 1;
+}
+
+/* 代码容器标题栏 - 已隐藏 */
+.code-container::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 20px;
+    color: #94a3b8;
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    z-index: 2;
 }
 
 /* 代码显示区域 */
 .code-display {
     color: #e2e8f0;
-    font-family: 'Courier New', 'Monaco', 'Consolas', monospace;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', 'Monaco', 'Consolas', monospace;
     font-size: 14px;
-    line-height: 1.8;
+    line-height: 1.6;
     margin: 0;
     white-space: pre;
     word-wrap: normal;
-    background: transparent;
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
     border: none;
-    padding: 0;
+    padding: 50px 20px 20px 20px;
+    position: relative;
+    z-index: 1;
     text-align: left;
+}
+
+/* 行号样式 */
+.code-display.line-numbers {
+    padding-left: 60px;
+}
+
+/* 滚动条样式 */
+.code-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.code-container::-webkit-scrollbar-track {
+    background: #1e293b;
+    border-radius: 4px;
+}
+
+.code-container::-webkit-scrollbar-thumb {
+    background: #475569;
+    border-radius: 4px;
+}
+
+.code-container::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+}
+
+/* 代码高亮样式增强 */
+.code-display code {
+    background: transparent !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    font-size: inherit !important;
+    line-height: inherit !important;
+}
+
+/* 选中文本样式 */
+.code-display::selection,
+.code-display code::selection {
+    background: rgba(59, 130, 246, 0.3);
+    color: inherit;
+}
+
+/* 代码容器动画效果 */
+.code-container {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 代码弹窗动画效果 */
+.code-modal {
+    animation: modalSlideIn 0.3s ease-out;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* 代码高亮增强 */
+.code-display .token.comment {
+    color: #6b7280;
+    font-style: italic;
+}
+
+.code-display .token.string {
+    color: #10b981;
+}
+
+.code-display .token.keyword {
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+.code-display .token.function {
+    color: #8b5cf6;
+}
+
+.code-display .token.operator {
+    color: #ef4444;
+}
+
+.code-display .token.punctuation {
+    color: #94a3b8;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .code-modal {
+        width: 98%;
+        height: 90vh;
+        margin: 5vh auto;
+        border-radius: 12px;
+    }
+    
+    .code-modal .modal-header {
+        padding: 16px 20px;
+        border-radius: 12px 12px 0 0;
+    }
+    
+    .code-modal .modal-header h3 {
+        font-size: 16px;
+    }
+    
+    .code-modal .modal-body {
+        padding: 16px;
+        border-radius: 0 0 12px 12px;
+    }
+    
+    .code-container {
+        max-height: 400px;
+        border-radius: 8px;
+    }
+    
+    .code-display {
+        font-size: 12px;
+        padding: 40px 16px 16px 16px;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+    
+    .code-display.line-numbers {
+        padding-left: 50px;
+    }
+    
+    .copy-code-btn {
+        padding: 10px 20px;
+        font-size: 13px;
+    }
+}
+
+@media (max-width: 480px) {
+    .code-modal {
+        width: 100%;
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+    }
+    
+    .code-modal .modal-header {
+        border-radius: 0;
+    }
+    
+    .code-modal .modal-body {
+        border-radius: 0;
+    }
+    
+    .code-container {
+        border-radius: 6px;
+    }
+    
+    .code-display {
+        font-size: 11px;
+        padding: 35px 12px 12px 12px;
+        background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    }
+    
+    .code-display.line-numbers {
+        padding-left: 45px;
+    }
 }
 
 /* 代码底部按钮区域 */
