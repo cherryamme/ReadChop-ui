@@ -185,17 +185,6 @@ body {
     transform: translateY(-50%);
 }
 
-.scissors-left {
-    top: 80%;
-    left: 0;
-    transform: translateY(-50%);
-}
-
-.scissors-right {
-    top: 80%;
-    left: 0;
-    transform: translateY(-50%);
-}
 
 /* 剪刀动画效果 */
 @keyframes scissorsPulse {
@@ -209,16 +198,6 @@ body {
     }
 }
 
-/* Window size 括号容器 */
-.window-size-brackets {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    z-index: 5;
-}
 
 
 /* 页面主标题 */
@@ -681,23 +660,6 @@ td {
     transform: scale(1.1);
 }
 
-/* 代码信息区域 */
-.code-info {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.language-badge {
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 500;
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    backdrop-filter: blur(10px);
-}
 
 /* 代码弹窗的modal-body特殊样式 */
 .code-modal .modal-body {
@@ -837,32 +799,13 @@ td {
     }
 }
 
-/* 代码高亮增强 */
-.code-display .token.comment {
-    color: #6b7280;
-    font-style: italic;
-}
-
-.code-display .token.string {
-    color: #10b981;
-}
-
-.code-display .token.keyword {
-    color: #f59e0b;
-    font-weight: 600;
-}
-
-.code-display .token.function {
-    color: #8b5cf6;
-}
-
-.code-display .token.operator {
-    color: #ef4444;
-}
-
-.code-display .token.punctuation {
-    color: #94a3b8;
-}
+/* 代码高亮样式 */
+.code-display .token.comment { color: #6b7280; font-style: italic; }
+.code-display .token.string { color: #10b981; }
+.code-display .token.keyword { color: #f59e0b; font-weight: 600; }
+.code-display .token.function { color: #8b5cf6; }
+.code-display .token.operator { color: #ef4444; }
+.code-display .token.punctuation { color: #94a3b8; }
 
 /* 响应式设计 */
 @media (max-width: 768px) {
@@ -1095,16 +1038,6 @@ td {
     opacity: 1;
 }
 
-@keyframes modalSlideIn {
-    from {
-        opacity: 0;
-        transform: translateY(-20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
 .modal-header {
     display: flex;
@@ -1695,17 +1628,6 @@ td {
 /* 动画效果 */
 .config-row {
     animation: fadeInUp 0.3s ease;
-}
-
-@keyframes fadeInUp {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 /* 禁用状态 */

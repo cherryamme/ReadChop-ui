@@ -1,42 +1,57 @@
 
+/**
+ * Jasper 拆分配置工具
+ * 
+ * 功能特性：
+ * - 可视化序列结构示意图
+ * - 动态配置表格管理
+ * - 实时参数验证
+ * - 代码生成和导出
+ * - 响应式设计
+ * 
+ * 作者：优化版本
+ * 版本：2.0.0
+ */
+
 // 全局变量
 let rowCount = 1;
 const maxRows = 3;
 
-// DOM 元素
+// DOM 元素缓存
 const tableBody = document.getElementById('tableBody');
 const addRowBtn = document.getElementById('addRowBtn');
-const leftTagContent = document.getElementById('leftTagContent');
-const rightTagContent = document.getElementById('rightTagContent');
-const leftPattern = document.getElementById('leftPattern');
-const rightPattern = document.getElementById('rightPattern');
 const optionsModal = document.getElementById('optionsModal');
 
-// Barcode框元素
-const leftBarcode = document.querySelector('.left-barcode .barcode-label');
-const rightBarcode = document.querySelector('.right-barcode .barcode-label');
-const barcode2LeftBox = document.querySelector('.barcode2-left');
-const barcode2RightBox = document.querySelector('.barcode2-right');
-const barcode3LeftBox = document.querySelector('.barcode3-left');
-const barcode3RightBox = document.querySelector('.barcode3-right');
-const barcode2LeftLabel = document.querySelector('.barcode2-left .barcode-label');
-const barcode2RightLabel = document.querySelector('.barcode2-right .barcode-label');
-const barcode3LeftLabel = document.querySelector('.barcode3-left .barcode-label');
-const barcode3RightLabel = document.querySelector('.barcode3-right .barcode-label');
+// Barcode 框元素
+const barcodeElements = {
+    left: document.querySelector('.left-barcode .barcode-label'),
+    right: document.querySelector('.right-barcode .barcode-label'),
+    barcode2LeftBox: document.querySelector('.barcode2-left'),
+    barcode2RightBox: document.querySelector('.barcode2-right'),
+    barcode3LeftBox: document.querySelector('.barcode3-left'),
+    barcode3RightBox: document.querySelector('.barcode3-right'),
+    barcode2LeftLabel: document.querySelector('.barcode2-left .barcode-label'),
+    barcode2RightLabel: document.querySelector('.barcode2-right .barcode-label'),
+    barcode3LeftLabel: document.querySelector('.barcode3-left .barcode-label'),
+    barcode3RightLabel: document.querySelector('.barcode3-right .barcode-label')
+};
 
-// 初始化
+/**
+ * 页面初始化
+ * 设置事件监听器、更新UI状态、初始化配置
+ */
 document.addEventListener('DOMContentLoaded', function() {
     updateAddButtonState();
     setupEventListeners();
-    // 初始化时更新barcode显示
     refreshDiagram();
-    // 初始化fusion模式
     initializeFusionMode();
-    // 初始化选项配置
     initializeOptionsConfigs();
 });
 
-// 设置事件监听器
+/**
+ * 设置事件监听器
+ * 绑定各种用户交互事件
+ */
 function setupEventListeners() {
     addRowBtn.addEventListener('click', addNewRow);
     
@@ -44,7 +59,6 @@ function setupEventListeners() {
     tableBody.addEventListener('input', function(e) {
         if (e.target.classList.contains('seq-input') || e.target.classList.contains('tag-input')) {
             validateInput(e.target);
-            // 如果fusion模式开启，自动更新fusion pattern
             updateFusionPatternIfNeeded();
             // 延迟更新剪刀显示，确保所有数据保存完成后再执行
             setTimeout(() => {
@@ -164,13 +178,7 @@ function updateAddButtonState() {
 function refreshDiagram() {
     const configData = collectConfigData();
     updateSequenceDisplay(configData);
-
     updateScissorsDisplay(configData);
-    // 添加刷新动画
-    refreshBtn.style.transform = 'scale(0.95)';
-    setTimeout(() => {
-        refreshBtn.style.transform = 'scale(1)';
-    }, 150);
 }
 
 // 收集配置数据
@@ -198,85 +206,18 @@ function collectConfigData() {
     return configData;
 }
 
-// 更新reads结构显示
+// 更新序列结构显示
 function updateSequenceDisplay(configData) {
-    // 收集所有5'和3'标签（显示第一个标签）
-    const tags5 = configData.map(item => item['5tag']).filter(tag => tag.length > 0);
-    const tags3 = configData.map(item => item['3tag']).filter(tag => tag.length > 0);
-    
-    // 收集所有5'和3'序列（用于pattern显示）
     const sequences5 = configData.map(item => item['5seq']).filter(seq => seq.length > 0);
     const sequences3 = configData.map(item => item['3seq']).filter(seq => seq.length > 0);
     
-    // 延迟更新剪刀显示，确保所有数据保存完成后再执行
-    updateScissorsDisplay(configData);
-    
-    // 更新左侧Tag显示（显示第一个5'标签）
-    if (tags5.length > 0) {
-        leftTagContent.textContent = tags5[0][0];
-        leftTagContent.style.background = '#dbeafe';
-        leftTagContent.style.borderColor = '#3b82f6';
-    } else {
-        leftTagContent.textContent = '-';
-        leftTagContent.style.background = '#f1f5f9';
-        leftTagContent.style.borderColor = '#e2e8f0';
-    }
-    
-    // 更新右侧Tag显示（显示第一个3'标签）
-    if (tags3.length > 0) {
-        rightTagContent.textContent = tags3[0][0];
-        rightTagContent.style.background = '#dbeafe';
-        rightTagContent.style.borderColor = '#3b82f6';
-    } else {
-        rightTagContent.textContent = '-';
-        rightTagContent.style.background = '#f1f5f9';
-        rightTagContent.style.borderColor = '#e2e8f0';
-    }
-    
-    // 更新左侧Pattern显示（显示第一个5'序列）
-    if (sequences5.length > 0) {
-        leftPattern.textContent = sequences5[0][0].substring(0, 8) + (sequences5[0][0].length > 8 ? '...' : '');
-    } else {
-        leftPattern.textContent = 'pattern1';
-    }
-    
-    // 更新右侧Pattern显示（显示第一个3'序列）
-    if (sequences3.length > 0) {
-        rightPattern.textContent = sequences3[0][0].substring(0, 8) + (sequences3[0][0].length > 8 ? '...' : '');
-    } else {
-        rightPattern.textContent = 'pattern1';
-    }
-    
-    // 更新Barcode框显示
     updateBarcodeDisplay(sequences5, sequences3);
-    
-    // 根据配置行数显示/隐藏barcode2和barcode3
     updateBarcodeVisibility(configData.length);
     
-    // 添加更新动画
-    leftTagContent.style.transform = 'scale(1.05)';
-    rightTagContent.style.transform = 'scale(1.05)';
-    leftPattern.style.transform = 'scale(1.05)';
-    rightPattern.style.transform = 'scale(1.05)';
-    
-    setTimeout(() => {
-        leftTagContent.style.transform = 'scale(1)';
-        rightTagContent.style.transform = 'scale(1)';
-        leftPattern.style.transform = 'scale(1)';
-        rightPattern.style.transform = 'scale(1)';
-    }, 200);
-    
-    // 在控制台输出配置信息（用于调试）
     console.log('当前配置:', {
         sequences5,
-        tags5,
         sequences3,
-        tags3,
-        totalRows: configData.length,
-        leftTag: tags5[0] || '-',
-        rightTag: tags3[0] || '-',
-        leftPattern: sequences5[0] || 'pattern1',
-        rightPattern: sequences3[0] || 'pattern1'
+        totalRows: configData.length
     });
 }
 
@@ -359,104 +300,81 @@ function updateBarcodeDisplay(sequences5, sequences3) {
     // 更新左侧Barcode（基于5'序列）
     if (sequences5.length > 0) {
         const barcode5 = generateBarcodeFromSequence(sequences5[0][0]);
-        leftBarcode.textContent = barcode5;
+        barcodeElements.left.textContent = barcode5;
     } else {
-        leftBarcode.textContent = 'BC1';
+        barcodeElements.left.textContent = 'Barcode1';
     }
     
     // 更新右侧Barcode（基于3'序列）
     if (sequences3.length > 0) {
         const barcode3 = generateBarcodeFromSequence(sequences3[0][0]);
-        rightBarcode.textContent = barcode3;
+        barcodeElements.right.textContent = barcode3;
     } else {
-        rightBarcode.textContent = 'BC2';
+        barcodeElements.right.textContent = 'Barcode2';
     }
     
-    // 更新左侧Barcode2（基于第二行5'序列）
+    // 更新Barcode2和Barcode3
+    updateBarcodeLabels(sequences5, sequences3);
+}
+
+// 更新Barcode标签
+function updateBarcodeLabels(sequences5, sequences3) {
+    // 更新Barcode2
     if (sequences5.length > 1) {
         const barcode2 = generateBarcodeFromSequence(sequences5[1][0]);
-        barcode2LeftLabel.textContent = barcode2;
+        barcodeElements.barcode2LeftLabel.textContent = barcode2;
     } else {
-        barcode2LeftLabel.textContent = 'BC2';
+        barcodeElements.barcode2LeftLabel.textContent = 'Barcode2';
     }
     
-    // 更新右侧Barcode2（基于第二行3'序列）
     if (sequences3.length > 1) {
         const barcode2 = generateBarcodeFromSequence(sequences3[1][0]);
-        barcode2RightLabel.textContent = barcode2;
+        barcodeElements.barcode2RightLabel.textContent = barcode2;
     } else {
-        barcode2RightLabel.textContent = 'BC2';
+        barcodeElements.barcode2RightLabel.textContent = 'Barcode2';
     }
     
-    // 更新左侧Barcode3（基于第三行5'序列）
+    // 更新Barcode3
     if (sequences5.length > 2) {
         const barcode3 = generateBarcodeFromSequence(sequences5[2][0]);
-        barcode3LeftLabel.textContent = barcode3;
+        barcodeElements.barcode3LeftLabel.textContent = barcode3;
     } else {
-        barcode3LeftLabel.textContent = 'BC3';
+        barcodeElements.barcode3LeftLabel.textContent = 'Barcode3';
     }
     
-    // 更新右侧Barcode3（基于第三行3'序列）
     if (sequences3.length > 2) {
         const barcode3 = generateBarcodeFromSequence(sequences3[2][0]);
-        barcode3RightLabel.textContent = barcode3;
+        barcodeElements.barcode3RightLabel.textContent = barcode3;
     } else {
-        barcode3RightLabel.textContent = 'BC3';
+        barcodeElements.barcode3RightLabel.textContent = 'Barcode3';
     }
-    
-    // 添加Barcode更新动画
-    leftBarcode.style.transform = 'scale(1.1)';
-    rightBarcode.style.transform = 'scale(1.1)';
-    if (barcode2LeftBox.style.display !== 'none') {
-        barcode2LeftLabel.style.transform = 'scale(1.1)';
-        barcode2RightLabel.style.transform = 'scale(1.1)';
-    }
-    if (barcode3LeftBox.style.display !== 'none') {
-        barcode3LeftLabel.style.transform = 'scale(1.1)';
-        barcode3RightLabel.style.transform = 'scale(1.1)';
-    }
-    
-    setTimeout(() => {
-        leftBarcode.style.transform = 'scale(1)';
-        rightBarcode.style.transform = 'scale(1)';
-        barcode2LeftLabel.style.transform = 'scale(1)';
-        barcode2RightLabel.style.transform = 'scale(1)';
-        barcode3LeftLabel.style.transform = 'scale(1)';
-        barcode3RightLabel.style.transform = 'scale(1)';
-    }, 200);
 }
 
 // 根据配置行数显示/隐藏barcode2和barcode3
 function updateBarcodeVisibility(rowCount) {
-    console.log('updateBarcodeVisibility called with rowCount:', rowCount);
-    
     // 第二行存在则显示barcode2（左右成对）
     if (rowCount >= 2) {
-        console.log('Showing barcode2 boxes');
-        barcode2LeftBox.style.display = 'flex';
-        barcode2RightBox.style.display = 'flex';
+        barcodeElements.barcode2LeftBox.style.display = 'flex';
+        barcodeElements.barcode2RightBox.style.display = 'flex';
     } else {
-        console.log('Hiding barcode2 boxes');
-        barcode2LeftBox.style.display = 'none';
-        barcode2RightBox.style.display = 'none';
+        barcodeElements.barcode2LeftBox.style.display = 'none';
+        barcodeElements.barcode2RightBox.style.display = 'none';
     }
     
     // 第三行存在则显示barcode3（左右成对）
     if (rowCount >= 3) {
-        console.log('Showing barcode3 boxes');
-        barcode3LeftBox.style.display = 'flex';
-        barcode3RightBox.style.display = 'flex';
+        barcodeElements.barcode3LeftBox.style.display = 'flex';
+        barcodeElements.barcode3RightBox.style.display = 'flex';
     } else {
-        console.log('Hiding barcode3 boxes');
-        barcode3LeftBox.style.display = 'none';
-        barcode3RightBox.style.display = 'none';
+        barcodeElements.barcode3LeftBox.style.display = 'none';
+        barcodeElements.barcode3RightBox.style.display = 'none';
     }
 }
 
 // 从序列生成Barcode标识
 function generateBarcodeFromSequence(sequence) {
     if (!sequence || sequence.length === 0) {
-        return 'BC';
+        return 'Barcode';
     }
     
     // 取序列的前3个字符作为barcode标识
@@ -820,66 +738,6 @@ tableBody.addEventListener('input', function(e) {
     }
 });
 
-// 导出配置数据（可选功能）
-function exportConfig() {
-    const configData = collectConfigData();
-    const exportData = {
-        timestamp: new Date().toISOString(),
-        config: configData,
-        totalRows: configData.length
-    };
-    
-    const dataStr = JSON.stringify(exportData, null, 2);
-    const dataBlob = new Blob([dataStr], {type: 'application/json'});
-    
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(dataBlob);
-    link.download = `sequence-config-${new Date().toISOString().split('T')[0]}.json`;
-    link.click();
-}
-
-// 导入配置数据（可选功能）
-function importConfig(file) {
-    const reader = new FileReader();
-    reader.onload = function(e) {
-        try {
-            const data = JSON.parse(e.target.result);
-            if (data.config && Array.isArray(data.config)) {
-                // 清空现有行
-                tableBody.innerHTML = '';
-                rowCount = 0;
-                
-                // 添加导入的行
-                data.config.forEach((config, index) => {
-                    if (index < maxRows) {
-                        const row = createConfigRow();
-                        const inputs = row.querySelectorAll('textarea');
-                        
-                        inputs.forEach(input => {
-                            const type = input.dataset.type;
-                            if (config[type] && Array.isArray(config[type])) {
-                                input.value = config[type].join('\n');
-                            } else if (config[type]) {
-                                input.value = config[type];
-                            }
-                        });
-                        
-                        tableBody.appendChild(row);
-                        rowCount++;
-                    }
-                });
-                
-                updateAddButtonState();
-                refreshDiagram();
-                alert('配置导入成功！');
-            }
-        } catch (error) {
-            alert('配置文件格式错误！');
-            console.error('导入错误:', error);
-        }
-    };
-    reader.readAsText(file);
-}
 
 // 全局配置弹窗函数
 function openGlobalConfigModal() {
@@ -1315,165 +1173,13 @@ function updateFusionPatternIfNeeded() {
     }
 }
 
-// 悬浮框位置调整功能
-function initializeTooltipPositioning() {
-    const helpIcons = document.querySelectorAll('.help-icon');
-    
-    helpIcons.forEach(icon => {
-        icon.addEventListener('mouseenter', function() {
-            adjustTooltipPosition(this);
-        });
-        
-        icon.addEventListener('mouseleave', function() {
-            resetTooltipPosition(this);
-        });
-    });
-}
-
-function adjustTooltipPosition(icon) {
-    const rect = icon.getBoundingClientRect();
-    const viewportHeight = window.innerHeight;
-    const viewportWidth = window.innerWidth;
-    
-    // 计算悬浮框应该显示的位置
-    const spaceAbove = rect.top;
-    const spaceBelow = viewportHeight - rect.bottom;
-    const spaceLeft = rect.left;
-    const spaceRight = viewportWidth - rect.right;
-    
-    // 创建动态样式
-    const styleId = 'dynamic-tooltip-style';
-    let styleElement = document.getElementById(styleId);
-    if (!styleElement) {
-        styleElement = document.createElement('style');
-        styleElement.id = styleId;
-        document.head.appendChild(styleElement);
-    }
-    
-    let tooltipCSS = '';
-    
-    if (spaceAbove > 120) {
-        // 上方有足够空间，显示在上方
-        tooltipCSS = `
-            .help-icon:hover::after {
-                position: fixed !important;
-                bottom: ${viewportHeight - rect.top + 20}px !important;
-                top: auto !important;
-                left: ${rect.left + rect.width / 2}px !important;
-                transform: translateX(-50%) !important;
-            }
-            .help-icon:hover::before {
-                position: fixed !important;
-                bottom: ${viewportHeight - rect.top + 10}px !important;
-                top: auto !important;
-                left: ${rect.left + rect.width / 2}px !important;
-                transform: translateX(-50%) !important;
-            }
-        `;
-    } else if (spaceBelow > 120) {
-        // 下方有足够空间，显示在下方
-        tooltipCSS = `
-            .help-icon:hover::after {
-                position: fixed !important;
-                top: ${rect.bottom + 20}px !important;
-                bottom: auto !important;
-                left: ${rect.left + rect.width / 2}px !important;
-                transform: translateX(-50%) !important;
-            }
-            .help-icon:hover::before {
-                position: fixed !important;
-                top: ${rect.bottom + 10}px !important;
-                bottom: auto !important;
-                left: ${rect.left + rect.width / 2}px !important;
-                transform: translateX(-50%) !important;
-                border-top-color: transparent !important;
-                border-bottom-color: rgba(55, 65, 81, 0.95) !important;
-            }
-        `;
-    } else if (spaceLeft > 200) {
-        // 左侧有足够空间，显示在左侧
-        tooltipCSS = `
-            .help-icon:hover::after {
-                position: fixed !important;
-                right: ${viewportWidth - rect.left + 20}px !important;
-                left: auto !important;
-                top: ${rect.top + rect.height / 2}px !important;
-                bottom: auto !important;
-                transform: translateY(-50%) !important;
-            }
-            .help-icon:hover::before {
-                position: fixed !important;
-                right: ${viewportWidth - rect.left + 10}px !important;
-                left: auto !important;
-                top: ${rect.top + rect.height / 2}px !important;
-                bottom: auto !important;
-                transform: translateY(-50%) !important;
-                border-top-color: transparent !important;
-                border-right-color: rgba(55, 65, 81, 0.95) !important;
-                border-left-color: transparent !important;
-            }
-        `;
-    } else if (spaceRight > 200) {
-        // 右侧有足够空间，显示在右侧
-        tooltipCSS = `
-            .help-icon:hover::after {
-                position: fixed !important;
-                left: ${rect.right + 20}px !important;
-                right: auto !important;
-                top: ${rect.top + rect.height / 2}px !important;
-                bottom: auto !important;
-                transform: translateY(-50%) !important;
-            }
-            .help-icon:hover::before {
-                position: fixed !important;
-                left: ${rect.right + 10}px !important;
-                right: auto !important;
-                top: ${rect.top + rect.height / 2}px !important;
-                bottom: auto !important;
-                transform: translateY(-50%) !important;
-                border-top-color: transparent !important;
-                border-left-color: rgba(55, 65, 81, 0.95) !important;
-                border-right-color: transparent !important;
-            }
-        `;
-    } else {
-        // 空间不足，使用固定定位
-        tooltipCSS = `
-            .help-icon:hover::after {
-                position: fixed !important;
-                top: 50% !important;
-                left: 50% !important;
-                transform: translate(-50%, -50%) !important;
-                z-index: 99999 !important;
-            }
-            .help-icon:hover::before {
-                display: none !important;
-            }
-        `;
-    }
-    
-    styleElement.textContent = tooltipCSS;
-}
-
-function resetTooltipPosition(icon) {
-    // 重置为默认位置
-    const styleElement = document.getElementById('dynamic-tooltip-style');
-    if (styleElement) {
-        styleElement.textContent = '';
-    }
-}
-
-// 在初始化时调用悬浮框位置调整功能
-document.addEventListener('DOMContentLoaded', function() {
-    // 延迟初始化，确保所有元素都已加载
-    setTimeout(() => {
-        initializeTooltipPositioning();
-    }, 100);
-});
 
 // ==================== 代码生成和显示功能 ====================
 
-// 打开代码弹窗
+/**
+ * 打开代码弹窗
+ * 生成Jasper运行代码并显示
+ */
 function openCodeModal() {
     const modal = document.getElementById('codeModal');
     const codeDisplay = document.getElementById('generatedCode');
@@ -1506,7 +1212,11 @@ function closeCodeModal() {
     document.body.style.overflow = 'auto';
 }
 
-// 生成Jasper运行代码（纯净版本）
+/**
+ * 生成Jasper运行代码
+ * 根据当前配置生成完整的Jasper命令行
+ * @returns {string} 生成的Jasper命令
+ */
 function generateJasperCode() {
     const globalConfig = getCurrentGlobalConfig();
     const configData = collectConfigData();
@@ -1527,7 +1237,6 @@ function generateJasperCode() {
         fusionErrrate: 0.1
     };
     
-    let code = 'jasper';
     let params = [];
     
     // 检查并添加修改过的参数

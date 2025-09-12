@@ -1,69 +1,59 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>jasper拆分配置文件</title>
+    <title>Jasper 拆分配置工具</title>
     <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
     <div class="container">
-        <!-- 页面主标题 -->
-        <h1 class="page-title">jasper拆分配置文件</h1>
+        <!-- 页面标题 -->
+        <h1 class="page-title">Jasper 拆分配置工具</h1>
 
-        <!-- Reads结构示意图区域 -->
+        <!-- 序列结构示意图 -->
         <div class="sequence-diagram">
-            <div class="diagram-title">reads结构示意图</div>
+            <div class="diagram-title">序列结构示意图</div>
+            
             <!-- 剪刀位置 -->
-            <!-- 剪刀位置1 - 左侧Barcode1左侧 -->
             <div class="scissors scissors-1" style="display: none;">✂️</div>
-            <!-- 左侧Barcode框 -->
+            <div class="scissors scissors-2" style="display: block;">✂️</div>
+            <div class="scissors scissors-3" style="display: none;">✂️</div>
+            <div class="scissors scissors-4" style="display: none;">✂️</div>
+            <div class="scissors scissors-5" style="display: none;">✂️</div>
+            <div class="scissors scissors-6" style="display: none;">✂️</div>
+            <div class="scissors scissors-7" style="display: block;">✂️</div>
+            <div class="scissors scissors-8" style="display: none;">✂️</div>
+            
+            <!-- Barcode 框 -->
             <div class="barcode-box left-barcode">
                 <div class="barcode-label">Barcode1</div>
             </div>
-            <!-- 剪刀位置2 - 左侧Barcode1右侧 -->
-            <div class="scissors scissors-2" style="display: block;">✂️</div>
-            <!-- 剪刀位置3 - 左侧Barcode2左侧 -->
-            <div class="scissors scissors-3" style="display: none;">✂️</div>
-            <!-- 左侧Barcode2框（红色） -->
             <div class="barcode-box barcode2-left" style="display: none;">
                 <div class="barcode-label">Barcode2</div>
             </div>
-            <!-- 剪刀位置4 - 左侧Barcode2右侧 -->
-            <div class="scissors scissors-4" style="display: none;">✂️</div>
-            <!-- 左侧Barcode3框（蓝色） -->
             <div class="barcode-box barcode3-left" style="display: none;">
                 <div class="barcode-label">Barcode3</div>
             </div>
-            <!-- 剪刀位置5 - 左侧Barcode3右侧 -->
-            <div class="scissors scissors-5" style="display: none;">✂️</div>
-            <!-- Reads结构框 -->
+            
+            <!-- 中心结构框 -->
             <div class="reads-structure-box">
                 <div class="reads-label">Reads Structure</div>
             </div>
-            <!-- 剪刀位置6 - 右侧Barcode3左侧 -->
-            <div class="scissors scissors-6" style="display: none;">✂️</div>
-            <!-- 右侧Barcode3框（蓝色） -->
+            
+            <!-- 右侧 Barcode 框 -->
             <div class="barcode-box barcode3-right" style="display: none;">
                 <div class="barcode-label">Barcode3</div>
             </div>
-            <!-- 剪刀位置7 - 右侧Barcode2左侧 -->
-            <div class="scissors scissors-7" style="display: block;">✂️</div>
-            <!-- 右侧Barcode2框（红色） -->
             <div class="barcode-box barcode2-right" style="display: none;">
                 <div class="barcode-label">Barcode2</div>
             </div>
-            <!-- 剪刀位置8 - 右侧Barcode1左侧 -->
-            <div class="scissors scissors-8" style="display: none;">✂️</div>
-            <!-- 右侧Barcode框 -->
             <div class="barcode-box right-barcode">
                 <div class="barcode-label">Barcode1</div>
             </div>
         </div>
 
-        <!-- 配置表格区域 -->
+        <!-- 配置区域 -->
         <div class="config-section">
             <div class="config-header">
                 <h2 class="config-title">拆分参数配置</h2>
@@ -82,6 +72,7 @@
                     </button>
                 </div>
             </div>
+            
             <div class="config-table">
                 <table id="configTable">
                     <thead>
@@ -96,26 +87,25 @@
                         </tr>
                     </thead>
                     <tbody id="tableBody">
-                        <!-- 初始行 -->
                         <tr class="config-row">
                             <td class="barcode-label-cell">
                                 <span class="barcode-text">Barcode1</span>
                             </td>
                             <td>
-                                <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" class="seq-input"
-                                    data-type="5seq" rows="3"></textarea>
+                                <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" 
+                                    class="seq-input" data-type="5seq" rows="3"></textarea>
                             </td>
                             <td>
-                                <textarea placeholder="如: FLAG&#10;MYC&#10;HA" class="tag-input" data-type="5tag"
-                                    rows="3"></textarea>
+                                <textarea placeholder="如: FLAG&#10;MYC&#10;HA" 
+                                    class="tag-input" data-type="5tag" rows="3"></textarea>
                             </td>
                             <td>
-                                <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" class="seq-input"
-                                    data-type="3seq" rows="3"></textarea>
+                                <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" 
+                                    class="seq-input" data-type="3seq" rows="3"></textarea>
                             </td>
                             <td>
-                                <textarea placeholder="如: HA&#10;V5&#10;FLAG" class="tag-input" data-type="3tag"
-                                    rows="3"></textarea>
+                                <textarea placeholder="如: HA&#10;V5&#10;FLAG" 
+                                    class="tag-input" data-type="3tag" rows="3"></textarea>
                             </td>
                             <td>
                                 <button class="options-btn" onclick="openOptionsModal(this)">
@@ -130,15 +120,13 @@
                         </tr>
                     </tbody>
                 </table>
-
-                <!-- 添加行按钮 -->
                 <button class="add-row-btn" id="addRowBtn">
                     <span class="plus-icon">+</span>
                 </button>
             </div>
-
-            <!-- 说明文档区域 -->
         </div>
+
+        <!-- 使用说明 -->
         <div class="documentation">
             <h2>使用说明</h2>
             <div class="doc-content">
@@ -154,14 +142,14 @@
                 <p><strong>操作说明：</strong></p>
                 <ul>
                     <li>点击"+"按钮添加新的配置行</li>
-                    <li>点击"🗑"按钮删除对应配置行</li>
+                    <li>点击"✕"按钮删除对应配置行</li>
                     <li>点击"全局配置"按钮进行全局参数设置</li>
                 </ul>
             </div>
         </div>
     </div>
 
-    <!-- Options弹窗 -->
+    <!-- 选项弹窗 -->
     <div class="modal" id="optionsModal">
         <div class="modal-content">
             <div class="modal-header">
@@ -170,22 +158,21 @@
             </div>
             <div class="modal-body">
                 <div class="options-config-grid">
-                    <!-- 第一行 -->
                     <div class="options-config-item">
                         <label class="options-config-label">
                             5'端错误率
                             <span class="help-icon" data-tooltip="5'端模式错误率">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate5" value="0.2"
-                            placeholder="0.2" min="0" max="1" step="0.1">
+                        <input type="number" class="options-config-input" id="patternErrate5" 
+                            value="0.2" placeholder="0.2" min="0" max="1" step="0.1">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
                             3'端错误率
                             <span class="help-icon" data-tooltip="3'端模式错误率">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate3" value="0.2"
-                            placeholder="0.2" min="0" max="1" step="0.1">
+                        <input type="number" class="options-config-input" id="patternErrate3" 
+                            value="0.2" placeholder="0.2" min="0" max="1" step="0.1">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
@@ -198,7 +185,6 @@
                         </select>
                     </div>
                 </div>
-                <!-- 重置配置按钮 -->
                 <div class="config-footer">
                     <button class="reset-config-btn" onclick="resetOptionsConfig()">
                         <span class="reset-icon">↺</span>
@@ -219,7 +205,6 @@
             <div class="modal-body">
                 <div class="config-scroll-container">
                     <div class="global-config-grid">
-                        <!-- 第一行 -->
                         <div class="config-item">
                             <label class="config-label">
                                 threads
@@ -234,55 +219,41 @@
                             </label>
                             <input type="number" class="config-input" id="minLength" value="100" placeholder="100">
                         </div>
-
-
-
-                        <!-- 第三行 -->
                         <div class="config-item">
                             <label class="config-label">
                                 window-size
-                                <span class="help-icon"
-                                    data-tooltip="Window size to find patterns <left,right>">?</span>
+                                <span class="help-icon" data-tooltip="Window size to find patterns <left,right>">?</span>
                             </label>
-                            <input type="text" class="config-input" id="windowSize" value="400,400"
-                                placeholder="400,400">
+                            <input type="text" class="config-input" id="windowSize" value="400,400" placeholder="400,400">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 write-type
-                                <span class="help-icon"
-                                    data-tooltip="Write type for split output [default: type] [possible values: names, type]">?</span>
+                                <span class="help-icon" data-tooltip="Write type for split output [default: type] [possible values: names, type]">?</span>
                             </label>
                             <select class="config-select" id="writeType">
                                 <option value="type" selected>type</option>
                                 <option value="names">names</option>
                             </select>
                         </div>
-
-                        <!-- 第四行 -->
                         <div class="config-item">
                             <label class="config-label">
                                 pos
-                                <span class="help-icon"
-                                    data-tooltip="Detect patterns based on previous pattern positions for accuracy">?</span>
+                                <span class="help-icon" data-tooltip="Detect patterns based on previous pattern positions for accuracy">?</span>
                             </label>
                             <input type="checkbox" class="config-checkbox" id="pos">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 shift
-                                <span class="help-icon"
-                                    data-tooltip="Shift value when detecting patterns on previous positions">?</span>
+                                <span class="help-icon" data-tooltip="Shift value when detecting patterns on previous positions">?</span>
                             </label>
                             <input type="number" class="config-input" id="shift" value="3" placeholder="3">
                         </div>
-
-                        <!-- 第五行 -->
                         <div class="config-item">
                             <label class="config-label">
                                 maxdist
-                                <span class="help-icon"
-                                    data-tooltip="Maximum distance for patterns (left and right)">?</span>
+                                <span class="help-icon" data-tooltip="Maximum distance for patterns (left and right)">?</span>
                             </label>
                             <input type="number" class="config-input" id="maxdist" value="4" placeholder="4">
                         </div>
@@ -293,13 +264,10 @@
                             </label>
                             <input type="text" class="config-input" id="idSep" value="%" placeholder="%">
                         </div>
-
-                        <!-- 第六行 -->
                         <div class="config-item">
                             <label class="config-label">
                                 trim-n
-                                <span class="help-icon"
-                                    data-tooltip="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
+                                <span class="help-icon" data-tooltip="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
                             </label>
                             <input type="number" class="config-input" id="trimN" value="0" placeholder="0">
                         </div>
@@ -310,12 +278,10 @@
                             </label>
                             <input type="number" class="config-input" id="num" value="500000" placeholder="500000">
                         </div>
-                        <!-- 第fusion行 -->
                         <div class="config-item">
                             <label class="config-label">
                                 fusion
                                 <span class="help-icon" data-tooltip="Fusion pattern to detect fusion">?</span>
-                                <!-- Fusion模式勾选框 -->
                                 <div class="fusion-mode-container">
                                     <label class="fusion-checkbox-label">
                                         <input type="checkbox" id="fusionModeCheckbox" class="fusion-checkbox">
@@ -323,20 +289,17 @@
                                     </label>
                                 </div>
                             </label>
-                            <textarea class="config-textarea" id="fusion"
-                                placeholder="Fusion pattern (leave empty to disable)"></textarea>
+                            <textarea class="config-textarea" id="fusion" placeholder="Fusion pattern (leave empty to disable)"></textarea>
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 fusion-errrate
                                 <span class="help-icon" data-tooltip="Fusion error rate">?</span>
                             </label>
-                            <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
-                                placeholder="0.2">
+                            <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1" placeholder="0.2">
                         </div>
                     </div>
                 </div>
-                <!-- 重置配置按钮 -->
                 <div class="config-footer">
                     <button class="reset-config-btn" onclick="resetGlobalConfig()">
                         <span class="reset-icon">↺</span>
@@ -347,7 +310,7 @@
         </div>
     </div>
 
-    <!-- 显示代码弹窗 -->
+    <!-- 代码弹窗 -->
     <div class="modal" id="codeModal">
         <div class="modal-content code-modal">
             <div class="modal-header">
@@ -364,7 +327,6 @@
                         复制代码
                     </button>
                 </div>
-                
                 <div class="code-description">
                     <div class="description-section">
                         <h3>配置说明</h3>
@@ -375,23 +337,19 @@
         </div>
     </div>
 
-    <!-- 重置成功提示框 -->
+    <!-- 提示框 -->
     <div id="resetSuccessToast" class="reset-success-toast">
         <div class="toast-content">
             <span class="toast-icon">✓</span>
             <span class="toast-message">配置重置成功！</span>
         </div>
     </div>
-
-    <!-- 删除警告提示框 -->
     <div id="deleteWarningToast" class="delete-warning-toast">
         <div class="toast-content">
             <span class="toast-icon">⚠</span>
             <span class="toast-message">至少需要保留一行配置！</span>
         </div>
     </div>
-
-    <!-- 复制成功提示框 -->
     <div id="copySuccessToast" class="copy-success-toast">
         <div class="toast-content">
             <span class="toast-icon">✓</span>
@@ -399,7 +357,7 @@
         </div>
     </div>
 
-    <!-- Prism.js 语法高亮库 -->
+    <!-- 外部库 -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
@@ -408,5 +366,4 @@
     
     <script src="script.js"></script>
 </body>
-
 </html>
