@@ -30,6 +30,8 @@ document.addEventListener('DOMContentLoaded', function() {
     setupEventListeners();
     // 初始化时更新barcode显示
     refreshDiagram();
+    // 初始化fusion模式
+    initializeFusionMode();
 });
 
 // 设置事件监听器
@@ -41,8 +43,16 @@ function setupEventListeners() {
     tableBody.addEventListener('input', function(e) {
         if (e.target.classList.contains('seq-input') || e.target.classList.contains('tag-input')) {
             validateInput(e.target);
+            // 如果fusion模式开启，自动更新fusion pattern
+            updateFusionPatternIfNeeded();
         }
     });
+    
+    // 监听fusion模式勾选框变化
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    if (fusionCheckbox) {
+        fusionCheckbox.addEventListener('change', handleFusionModeChange);
+    }
 }
 
 // 添加新行
@@ -599,6 +609,8 @@ function openGlobalConfigModal() {
     modal.style.display = 'block';
     // 加载当前配置
     loadGlobalConfig();
+    // 添加输入事件监听器
+    addGlobalConfigEventListeners();
 }
 
 function closeGlobalConfigModal() {
@@ -616,8 +628,51 @@ let globalConfig = {
     fusionErrrate: 0.2,
     windowSize: '400,400',
     writeType: 'type',
-    pos: false
+    pos: false,
+    fusionModeEnabled: false
 };
+
+// 默认配置值
+const defaultConfig = {
+    threads: 20,
+    minLength: 100,
+    fusion: '',
+    fusionErrrate: 0.2,
+    windowSize: '400,400',
+    writeType: 'type',
+    pos: false,
+    fusionModeEnabled: false
+};
+
+// 检测值是否为默认值
+function isDefaultValue(elementId, value) {
+    const defaultValue = defaultConfig[elementId];
+    if (elementId === 'pos' || elementId === 'fusionModeEnabled') {
+        return value === defaultValue;
+    } else if (elementId === 'fusionErrrate') {
+        return parseFloat(value) === defaultValue;
+    } else if (elementId === 'threads' || elementId === 'minLength') {
+        return parseInt(value) === defaultValue;
+    } else {
+        return value === defaultValue.toString();
+    }
+}
+
+// 更新输入框样式类
+function updateInputStyle(elementId, value) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    
+    // 移除现有的样式类
+    element.classList.remove('default-value', 'user-input');
+    
+    // 根据是否为默认值添加相应的类
+    if (isDefaultValue(elementId, value)) {
+        element.classList.add('default-value');
+    } else {
+        element.classList.add('user-input');
+    }
+}
 
 // 加载全局配置
 function loadGlobalConfig() {
@@ -629,18 +684,38 @@ function loadGlobalConfig() {
     document.getElementById('windowSize').value = config.windowSize;
     document.getElementById('writeType').value = config.writeType;
     document.getElementById('pos').checked = config.pos;
+    
+    // 设置fusion模式勾选状态
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    if (fusionCheckbox) {
+        fusionCheckbox.checked = config.fusionModeEnabled || false;
+    }
+    
+    // 更新所有输入框的样式
+    updateInputStyle('threads', config.threads);
+    updateInputStyle('minLength', config.minLength);
+    updateInputStyle('fusion', config.fusion);
+    updateInputStyle('fusionErrrate', config.fusionErrrate);
+    updateInputStyle('windowSize', config.windowSize);
+    updateInputStyle('writeType', config.writeType);
+    updateInputStyle('pos', config.pos);
+    updateInputStyle('fusionModeEnabled', config.fusionModeEnabled);
 }
 
 // 保存全局配置
 function saveGlobalConfig() {
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    const fusionTextarea = document.getElementById('fusion');
+    
     globalConfig = {
         threads: parseInt(document.getElementById('threads').value) || 20,
         minLength: parseInt(document.getElementById('minLength').value) || 100,
-        fusion: document.getElementById('fusion').value.trim(),
+        fusion: fusionTextarea ? fusionTextarea.value.trim() : '',
         fusionErrrate: parseFloat(document.getElementById('fusionErrrate').value) || 0.2,
         windowSize: document.getElementById('windowSize').value.trim() || '400,400',
         writeType: document.getElementById('writeType').value,
-        pos: document.getElementById('pos').checked
+        pos: document.getElementById('pos').checked,
+        fusionModeEnabled: fusionCheckbox ? fusionCheckbox.checked : false
     };
     
     // 保存到localStorage
@@ -664,19 +739,170 @@ function getGlobalConfig() {
 
 // 重置全局配置
 function resetGlobalConfig() {
-    globalConfig = {
-        threads: 20,
-        minLength: 100,
-        fusion: '',
-        fusionErrrate: 0.2,
-        windowSize: '400,400',
-        writeType: 'type',
-        pos: false
-    };
-    loadGlobalConfig();
+    // 重置为默认值
+    globalConfig = { ...defaultConfig };
+    
+    // 更新UI
+    document.getElementById('threads').value = defaultConfig.threads;
+    document.getElementById('minLength').value = defaultConfig.minLength;
+    document.getElementById('fusion').value = defaultConfig.fusion;
+    document.getElementById('fusionErrrate').value = defaultConfig.fusionErrrate;
+    document.getElementById('windowSize').value = defaultConfig.windowSize;
+    document.getElementById('writeType').value = defaultConfig.writeType;
+    document.getElementById('pos').checked = defaultConfig.pos;
+    
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    if (fusionCheckbox) {
+        fusionCheckbox.checked = defaultConfig.fusionModeEnabled;
+    }
+    
+    // 更新所有输入框的样式为默认值样式
+    updateInputStyle('threads', defaultConfig.threads);
+    updateInputStyle('minLength', defaultConfig.minLength);
+    updateInputStyle('fusion', defaultConfig.fusion);
+    updateInputStyle('fusionErrrate', defaultConfig.fusionErrrate);
+    updateInputStyle('windowSize', defaultConfig.windowSize);
+    updateInputStyle('writeType', defaultConfig.writeType);
+    updateInputStyle('pos', defaultConfig.pos);
+    updateInputStyle('fusionModeEnabled', defaultConfig.fusionModeEnabled);
+    
+    // 保存到localStorage
+    localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
+    
+    console.log('配置已重置为默认值');
+    
+    // 显示重置成功提示
+    showResetSuccessToast();
+}
+
+// 显示重置成功提示
+function showResetSuccessToast() {
+    const toast = document.getElementById('resetSuccessToast');
+    if (toast) {
+        // 显示提示框
+        toast.classList.add('show');
+        
+        // 3秒后自动隐藏
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+}
+
+// 添加全局配置输入事件监听器
+function addGlobalConfigEventListeners() {
+    // 监听所有输入框的变化
+    const inputElements = [
+        'threads', 'minLength', 'fusion', 'fusionErrrate', 
+        'windowSize', 'writeType', 'pos', 'fusionModeEnabled'
+    ];
+    
+    inputElements.forEach(elementId => {
+        const element = document.getElementById(elementId);
+        if (element) {
+            // 移除之前的事件监听器（避免重复添加）
+            element.removeEventListener('input', handleGlobalConfigInput);
+            element.removeEventListener('change', handleGlobalConfigInput);
+            
+            // 添加新的事件监听器
+            if (elementId === 'pos' || elementId === 'fusionModeEnabled') {
+                element.addEventListener('change', handleGlobalConfigInput);
+            } else {
+                element.addEventListener('input', handleGlobalConfigInput);
+            }
+        }
+    });
+}
+
+// 处理全局配置输入变化
+function handleGlobalConfigInput(event) {
+    const element = event.target;
+    const elementId = element.id;
+    let value;
+    
+    if (elementId === 'pos' || elementId === 'fusionModeEnabled') {
+        value = element.checked;
+    } else if (elementId === 'fusionErrrate') {
+        value = parseFloat(element.value) || 0;
+    } else if (elementId === 'threads' || elementId === 'minLength') {
+        value = parseInt(element.value) || 0;
+    } else {
+        value = element.value;
+    }
+    
+    // 更新样式
+    updateInputStyle(elementId, value);
 }
 
 // 获取当前全局配置（供其他函数使用）
 function getCurrentGlobalConfig() {
     return getGlobalConfig();
+}
+
+// Fusion模式相关函数
+function initializeFusionMode() {
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    const globalConfig = getGlobalConfig();
+    
+    // 根据全局配置中的fusionModeEnabled字段设置勾选状态
+    if (fusionCheckbox) {
+        fusionCheckbox.checked = globalConfig.fusionModeEnabled || false;
+    }
+}
+
+function handleFusionModeChange() {
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    const fusionTextarea = document.getElementById('fusion');
+    
+    if (!fusionCheckbox || !fusionTextarea) return;
+    
+    if (fusionCheckbox.checked) {
+        // 开启fusion模式，如果fusion textarea为空，则使用barcode1的序列
+        if (!fusionTextarea.value.trim()) {
+            const barcode1Sequences = getBarcode1Sequences();
+            if (barcode1Sequences.length > 0) {
+                fusionTextarea.value = barcode1Sequences.join('\n');
+                console.log('Fusion模式已开启，使用Barcode1序列作为fusion pattern:', barcode1Sequences);
+            }
+        }
+    } else {
+        // 关闭fusion模式，清空fusion textarea
+        fusionTextarea.value = '';
+        console.log('Fusion模式已关闭');
+    }
+    
+    // 保存全局配置
+    saveGlobalConfig();
+}
+
+function getBarcode1Sequences() {
+    // 获取第一行（Barcode1）的5'和3'序列
+    const firstRow = tableBody.querySelector('.config-row');
+    if (!firstRow) return [];
+    
+    const seq5Input = firstRow.querySelector('textarea[data-type="5seq"]');
+    const seq3Input = firstRow.querySelector('textarea[data-type="3seq"]');
+    
+    const sequences5 = seq5Input ? seq5Input.value.split('\n').filter(line => line.trim()) : [];
+    const sequences3 = seq3Input ? seq3Input.value.split('\n').filter(line => line.trim()) : [];
+    
+    // 合并5'和3'序列作为fusion pattern
+    return [...sequences5, ...sequences3];
+}
+
+// 监听配置变化，自动更新fusion pattern
+function updateFusionPatternIfNeeded() {
+    const fusionCheckbox = document.getElementById('fusionModeCheckbox');
+    const fusionTextarea = document.getElementById('fusion');
+    
+    if (fusionCheckbox && fusionCheckbox.checked && fusionTextarea) {
+        // 如果fusion模式开启且fusion textarea为空，自动使用barcode1序列
+        if (!fusionTextarea.value.trim()) {
+            const barcode1Sequences = getBarcode1Sequences();
+            if (barcode1Sequences.length > 0) {
+                fusionTextarea.value = barcode1Sequences.join('\n');
+                console.log('自动更新fusion pattern为Barcode1序列:', barcode1Sequences);
+            }
+        }
+    }
 }

@@ -1,16 +1,18 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>jasper拆分配置文件</title>
     <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
     <div class="container">
         <!-- 页面主标题 -->
         <h1 class="page-title">jasper拆分配置文件</h1>
-        
+
         <!-- Reads结构示意图区域 -->
         <div class="sequence-diagram">
             <div class="diagram-title">reads结构示意图</div>
@@ -18,32 +20,32 @@
             <div class="barcode-box left-barcode">
                 <div class="barcode-label">Barcode1</div>
             </div>
-            
+
             <!-- 左侧Barcode2框（红色） -->
             <div class="barcode-box barcode2-left" style="display: none;">
                 <div class="barcode-label">Barcode2</div>
             </div>
-            
+
             <!-- 左侧Barcode3框（蓝色） -->
             <div class="barcode-box barcode3-left" style="display: none;">
                 <div class="barcode-label">Barcode3</div>
             </div>
-            
+
             <!-- Reads结构框 -->
             <div class="reads-structure-box">
                 <div class="reads-label">Reads Structure</div>
             </div>
-            
+
             <!-- 右侧Barcode3框（蓝色） -->
             <div class="barcode-box barcode3-right" style="display: none;">
                 <div class="barcode-label">Barcode3</div>
             </div>
-            
+
             <!-- 右侧Barcode2框（红色） -->
             <div class="barcode-box barcode2-right" style="display: none;">
                 <div class="barcode-label">Barcode2</div>
             </div>
-            
+
             <!-- 右侧Barcode框 -->
             <div class="barcode-box right-barcode">
                 <div class="barcode-label">Barcode1</div>
@@ -61,55 +63,59 @@
             </div>
             <div class="config-table">
                 <table id="configTable">
-                <thead>
-                    <tr>
-                        <th>Barcode</th>
-                        <th>5'序列</th>
-                        <th>5'标签</th>
-                        <th>3'序列</th>
-                        <th>3'标签</th>
-                        <th>选项</th>
-                        <th>操作</th>
-                    </tr>
-                </thead>
-                <tbody id="tableBody">
-                    <!-- 初始行 -->
-                    <tr class="config-row">
-                        <td class="barcode-label-cell">
-                            <span class="barcode-text">Barcode1</span>
-                        </td>
-                        <td>
-                            <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" class="seq-input" data-type="5seq" rows="3"></textarea>
-                        </td>
-                        <td>
-                            <textarea placeholder="如: FLAG&#10;MYC&#10;HA" class="tag-input" data-type="5tag" rows="3"></textarea>
-                        </td>
-                        <td>
-                            <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" class="seq-input" data-type="3seq" rows="3"></textarea>
-                        </td>
-                        <td>
-                            <textarea placeholder="如: HA&#10;V5&#10;FLAG" class="tag-input" data-type="3tag" rows="3"></textarea>
-                        </td>
-                        <td>
-                            <button class="options-btn" onclick="openOptionsModal(this)">
-                                <span class="gear-icon">⚙</span>
-                            </button>
-                        </td>
-                        <td>
-                            <button class="delete-btn" onclick="deleteRow(this)">
-                                <span class="trash-icon">🗑</span>
-                            </button>
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <!-- 添加行按钮 -->
-            <button class="add-row-btn" id="addRowBtn">
-                <span class="plus-icon">+</span>
-            </button>
+                    <thead>
+                        <tr>
+                            <th>Barcode</th>
+                            <th>5'序列</th>
+                            <th>5'标签</th>
+                            <th>3'序列</th>
+                            <th>3'标签</th>
+                            <th>选项</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 初始行 -->
+                        <tr class="config-row">
+                            <td class="barcode-label-cell">
+                                <span class="barcode-text">Barcode1</span>
+                            </td>
+                            <td>
+                                <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" class="seq-input"
+                                    data-type="5seq" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea placeholder="如: FLAG&#10;MYC&#10;HA" class="tag-input" data-type="5tag"
+                                    rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" class="seq-input"
+                                    data-type="3seq" rows="3"></textarea>
+                            </td>
+                            <td>
+                                <textarea placeholder="如: HA&#10;V5&#10;FLAG" class="tag-input" data-type="3tag"
+                                    rows="3"></textarea>
+                            </td>
+                            <td>
+                                <button class="options-btn" onclick="openOptionsModal(this)">
+                                    <span class="gear-icon">⚙</span>
+                                </button>
+                            </td>
+                            <td>
+                                <button class="delete-btn" onclick="deleteRow(this)">
+                                    <span class="trash-icon">🗑</span>
+                                </button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- 添加行按钮 -->
+                <button class="add-row-btn" id="addRowBtn">
+                    <span class="plus-icon">+</span>
+                </button>
             </div>
-            
+
             <!-- 说明文档区域 -->
         </div>
         <div class="documentation">
@@ -171,23 +177,32 @@
                         </label>
                         <input type="number" class="config-input" id="minLength" value="100" placeholder="100">
                     </div>
-                    
+
                     <!-- 第二行 -->
                     <div class="config-item">
                         <label class="config-label">
                             fusion
                             <span class="help-icon" title="Fusion pattern to detect fusion">?</span>
+                            <!-- Fusion模式勾选框 -->
+                            <div class="fusion-mode-container">
+                                <label class="fusion-checkbox-label">
+                                    <input type="checkbox" id="fusionModeCheckbox" class="fusion-checkbox">
+                                    <span class="fusion-checkbox-text">开启fusion模式</span>
+                                </label>
+                            </div>
                         </label>
-                        <textarea class="config-textarea" id="fusion" placeholder="Fusion pattern (leave empty to disable)"></textarea>
+                        <textarea class="config-textarea" id="fusion"
+                            placeholder="Fusion pattern (leave empty to disable)"></textarea>
                     </div>
                     <div class="config-item">
                         <label class="config-label">
                             fusion-errrate
                             <span class="help-icon" title="Fusion error rate">?</span>
                         </label>
-                        <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1" placeholder="0.2">
+                        <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
+                            placeholder="0.2">
                     </div>
-                    
+
                     <!-- 第三行 -->
                     <div class="config-item">
                         <label class="config-label">
@@ -199,19 +214,21 @@
                     <div class="config-item">
                         <label class="config-label">
                             write-type
-                            <span class="help-icon" title="Write type for split output [default: type] [possible values: names, type]">?</span>
+                            <span class="help-icon"
+                                title="Write type for split output [default: type] [possible values: names, type]">?</span>
                         </label>
                         <select class="config-select" id="writeType">
                             <option value="type" selected>type</option>
                             <option value="names">names</option>
                         </select>
                     </div>
-                    
+
                     <!-- 第四行 -->
                     <div class="config-item">
                         <label class="config-label">
                             pos
-                            <span class="help-icon" title="Detect patterns based on previous pattern positions for accuracy">?</span>
+                            <span class="help-icon"
+                                title="Detect patterns based on previous pattern positions for accuracy">?</span>
                         </label>
                         <input type="checkbox" class="config-checkbox" id="pos">
                     </div>
@@ -219,10 +236,26 @@
                         <!-- 空位保持布局 -->
                     </div>
                 </div>
+                <!-- 重置配置按钮 -->
+                <div class="config-footer">
+                    <button class="reset-config-btn" onclick="resetGlobalConfig()">
+                        <span class="reset-icon">↺</span>
+                        重置配置
+                    </button>
+                </div>
             </div>
+        </div>
+    </div>
+
+    <!-- 重置成功提示框 -->
+    <div id="resetSuccessToast" class="reset-success-toast">
+        <div class="toast-content">
+            <span class="toast-icon">✓</span>
+            <span class="toast-message">配置重置成功！</span>
         </div>
     </div>
 
     <script src="script.js"></script>
 </body>
+
 </html>
