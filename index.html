@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jasper 拆分配置工具</title>
     <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
     <div class="container">
         <!-- 页面标题 -->
@@ -14,7 +16,7 @@
         <!-- 序列结构示意图 -->
         <div class="sequence-diagram">
             <div class="diagram-title">序列结构示意图</div>
-            
+
             <!-- 剪刀位置 -->
             <div class="scissors scissors-1" style="display: none;">✂️</div>
             <div class="scissors scissors-2" style="display: block;">✂️</div>
@@ -24,7 +26,7 @@
             <div class="scissors scissors-6" style="display: none;">✂️</div>
             <div class="scissors scissors-7" style="display: block;">✂️</div>
             <div class="scissors scissors-8" style="display: none;">✂️</div>
-            
+
             <!-- Barcode 框 -->
             <div class="barcode-box left-barcode">
                 <div class="barcode-label">Barcode1</div>
@@ -35,12 +37,12 @@
             <div class="barcode-box barcode3-left" style="display: none;">
                 <div class="barcode-label">Barcode3</div>
             </div>
-            
+
             <!-- 中心结构框 -->
             <div class="reads-structure-box">
                 <div class="reads-label">Reads Structure</div>
             </div>
-            
+
             <!-- 右侧 Barcode 框 -->
             <div class="barcode-box barcode3-right" style="display: none;">
                 <div class="barcode-label">Barcode3</div>
@@ -72,7 +74,7 @@
                     </button>
                 </div>
             </div>
-            
+
             <div class="config-table">
                 <table id="configTable">
                     <thead>
@@ -95,20 +97,16 @@
                                 </button>
                             </td>
                             <td>
-                                <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" 
-                                    class="seq-input" data-type="5seq" rows="3"></textarea>
+                                <textarea class="seq-input" data-type="5seq" rows="3">AAGACCACAAGGCCGATGATTAAGG&#10;CCAAGGACAATTATCGAGAGACGCG&#10;TGTATTGATTGCTAACCGAACCTGG</textarea>
                             </td>
                             <td>
-                                <textarea placeholder="如: FLAG&#10;MYC&#10;HA" 
-                                    class="tag-input" data-type="5tag" rows="3"></textarea>
+                                <textarea class="tag-input" data-type="5tag" rows="3">CB01&#10;CB02&#10;CB03</textarea>
                             </td>
                             <td>
-                                <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" 
-                                    class="seq-input" data-type="3seq" rows="3"></textarea>
+                                <textarea class="seq-input" data-type="3seq" rows="3">CCTTAATCATCGGCCTTGTGGTCTT&#10;CGCGTCTCTCGATAATTGTCCTTGG&#10;CCAGGTTCGGTTAGCAATCAATACA</textarea>
                             </td>
                             <td>
-                                <textarea placeholder="如: HA&#10;V5&#10;FLAG" 
-                                    class="tag-input" data-type="3tag" rows="3"></textarea>
+                                <textarea class="tag-input" data-type="3tag" rows="3">Rev-CB01&#10;Rev-CB02&#10;Rev-CB03</textarea>
                             </td>
                             <td>
                                 <button class="options-btn" onclick="openOptionsModal(this)">
@@ -166,16 +164,16 @@
                             5'端错误率
                             <span class="help-icon" data-tooltip="5'端模式错误率">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate5" 
-                            value="0.2" placeholder="0.2" min="0" max="1" step="0.1">
+                        <input type="number" class="options-config-input" id="patternErrate5" value="0.2"
+                            placeholder="0.2" min="0" max="1" step="0.1">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
                             3'端错误率
                             <span class="help-icon" data-tooltip="3'端模式错误率">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate3" 
-                            value="0.2" placeholder="0.2" min="0" max="1" step="0.1">
+                        <input type="number" class="options-config-input" id="patternErrate3" value="0.2"
+                            placeholder="0.2" min="0" max="1" step="0.1">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
@@ -225,14 +223,17 @@
                         <div class="config-item">
                             <label class="config-label">
                                 window-size
-                                <span class="help-icon" data-tooltip="Window size to find patterns <left,right>">?</span>
+                                <span class="help-icon"
+                                    data-tooltip="Window size to find patterns <left,right>">?</span>
                             </label>
-                            <input type="text" class="config-input" id="windowSize" value="400,400" placeholder="400,400">
+                            <input type="text" class="config-input" id="windowSize" value="400,400"
+                                placeholder="400,400">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 write-type
-                                <span class="help-icon" data-tooltip="Write type for split output [default: type] [possible values: names, type]">?</span>
+                                <span class="help-icon"
+                                    data-tooltip="Write type for split output [default: type] [possible values: names, type]">?</span>
                             </label>
                             <select class="config-select" id="writeType">
                                 <option value="type" selected>type</option>
@@ -242,21 +243,24 @@
                         <div class="config-item">
                             <label class="config-label">
                                 pos
-                                <span class="help-icon" data-tooltip="Detect patterns based on previous pattern positions for accuracy">?</span>
+                                <span class="help-icon"
+                                    data-tooltip="Detect patterns based on previous pattern positions for accuracy">?</span>
                             </label>
                             <input type="checkbox" class="config-checkbox" id="pos">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 shift
-                                <span class="help-icon" data-tooltip="Shift value when detecting patterns on previous positions">?</span>
+                                <span class="help-icon"
+                                    data-tooltip="Shift value when detecting patterns on previous positions">?</span>
                             </label>
                             <input type="number" class="config-input" id="shift" value="3" placeholder="3">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 maxdist
-                                <span class="help-icon" data-tooltip="Maximum distance for patterns (left and right)">?</span>
+                                <span class="help-icon"
+                                    data-tooltip="Maximum distance for patterns (left and right)">?</span>
                             </label>
                             <input type="number" class="config-input" id="maxdist" value="4" placeholder="4">
                         </div>
@@ -270,7 +274,8 @@
                         <div class="config-item">
                             <label class="config-label">
                                 trim-n
-                                <span class="help-icon" data-tooltip="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
+                                <span class="help-icon"
+                                    data-tooltip="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
                             </label>
                             <input type="number" class="config-input" id="trimN" value="0" placeholder="0">
                         </div>
@@ -292,14 +297,16 @@
                                     </label>
                                 </div>
                             </label>
-                            <textarea class="config-textarea" id="fusion" placeholder="Fusion pattern (leave empty to disable)"></textarea>
+                            <textarea class="config-textarea" id="fusion"
+                                placeholder="Fusion pattern (leave empty to disable)"></textarea>
                         </div>
                         <div class="config-item">
                             <label class="config-label">
                                 fusion-errrate
                                 <span class="help-icon" data-tooltip="Fusion error rate">?</span>
                             </label>
-                            <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1" placeholder="0.2">
+                            <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
+                                placeholder="0.2">
                         </div>
                     </div>
                 </div>
@@ -332,7 +339,7 @@
                 </div>
                 <div class="code-description">
                     <div class="description-section">
-                        <h3>配置说明</h3>
+                        <h3>用户配置参数</h3>
                         <div id="configDescription" class="description-content"></div>
                     </div>
                 </div>
@@ -363,10 +370,14 @@
     <!-- 外部库 -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css" rel="stylesheet" />
-    
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css"
+        rel="stylesheet" />
+
     <script src="script.js"></script>
 </body>
+
 </html>

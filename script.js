@@ -1520,31 +1520,31 @@ function generateConfigDescription() {
             html += '<li><strong>线程数:</strong> ' + globalConfig.threads + '</li>';
         }
         if (globalConfig.minLength !== defaults.minLength) {
-            html += '<li><strong>最小长度:</strong> ' + globalConfig.minLength + '</li>';
+            html += '<li><strong>过滤最小长度:</strong> ' + globalConfig.minLength + '</li>';
         }
         if (globalConfig.windowSize !== defaults.windowSize) {
-            html += '<li><strong>窗口大小:</strong> ' + globalConfig.windowSize + '</li>';
+            html += '<li><strong>检测窗口大小:</strong> ' + globalConfig.windowSize + '</li>';
         }
         if (globalConfig.writeType !== defaults.writeType) {
             html += '<li><strong>写入类型:</strong> ' + globalConfig.writeType + '</li>';
         }
         if (globalConfig.shift !== defaults.shift) {
-            html += '<li><strong>位移值:</strong> ' + globalConfig.shift + '</li>';
+            html += '<li><strong>多重拆分位移值:</strong> ' + globalConfig.shift + '</li>';
         }
         if (globalConfig.maxdist !== defaults.maxdist) {
-            html += '<li><strong>最大距离:</strong> ' + globalConfig.maxdist + '</li>';
+            html += '<li><strong>最大差异距离:</strong> ' + globalConfig.maxdist + '</li>';
         }
         if (globalConfig.idSep !== defaults.idSep) {
-            html += '<li><strong>ID分隔符:</strong> <code>' + globalConfig.idSep + '</code></li>';
+            html += '<li><strong>readID分隔符:</strong> <code>' + globalConfig.idSep + '</code></li>';
         }
         if (globalConfig.trimN !== defaults.trimN) {
-            html += '<li><strong>修剪N:</strong> ' + globalConfig.trimN + '</li>';
+            html += '<li><strong>保留的Barcode数目(trim_n):</strong> ' + globalConfig.trimN + '</li>';
         }
         if (globalConfig.num !== defaults.num) {
-            html += '<li><strong>批处理数量:</strong> ' + globalConfig.num + '</li>';
+            html += '<li><strong>日志输出数量:</strong> ' + globalConfig.num + '</li>';
         }
         if (globalConfig.pos !== defaults.pos) {
-            html += '<li><strong>位置检测:</strong> ' + (globalConfig.pos ? '启用' : '禁用') + '</li>';
+            html += '<li><strong>多重拆分位置检测:</strong> ' + (globalConfig.pos ? '启用' : '禁用') + '</li>';
         }
         if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
             html += '<li><strong>Fusion模式:</strong> 启用</li>';
@@ -1582,51 +1582,33 @@ function generateConfigDescription() {
         let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
         let hasCustomPatternErrate = patternErrateValues.some(value => value !== `${defaultOptions.patternErrate5},${defaultOptions.patternErrate3}`);
         
-        // 显示选项配置参数
-        if (hasCustomMatch || hasCustomPatternErrate) {
-            html += '<li><strong>选项配置参数:</strong><ul>';
-            if (hasCustomMatch) {
-                html += `<li>match: ${matchValues.join(',')}</li>`;
-            }
-            if (hasCustomPatternErrate) {
-                html += `<li>pattern-errate: ${patternErrateValues.join(',')}</li>`;
-            }
-            html += '</ul></li>';
-        }
-        
-        // 显示每个Barcode的详细配置
+        // 显示每个Barcode的选项配置参数
         configData.forEach((config, index) => {
             const barcodeName = `Barcode${index + 1}`;
-            let hasBarcodeConfig = false;
+            const options = config.options || {};
+            const defaultOptions = defaultOptionsConfig;
             
-            // 检查是否有barcode配置
-            if ((config['5seq'] && config['5seq'].length > 0) ||
-                (config['5tag'] && config['5tag'].length > 0) ||
-                (config['3seq'] && config['3seq'].length > 0) ||
-                (config['3tag'] && config['3tag'].length > 0)) {
-                hasBarcodeConfig = true;
-            }
+            // 检查是否有自定义选项配置
+            const hasCustomOptions = options.patternErrate5 !== defaultOptions.patternErrate5 ||
+                                   options.patternErrate3 !== defaultOptions.patternErrate3 ||
+                                   options.match !== defaultOptions.match;
             
-            if (hasBarcodeConfig) {
-                html += `<li><strong>${barcodeName}:</strong><ul>`;
+            if (hasCustomOptions) {
+                html += `<li><strong>${barcodeName} 选项配置:</strong><ul>`;
                 
-                if (config['5seq'] && config['5seq'].length > 0) {
-                    html += `<li>5'序列: ${config['5seq'].join(', ')}</li>`;
+                if (options.patternErrate5 !== defaultOptions.patternErrate5) {
+                    html += `<li>5'端错误率: ${options.patternErrate5}</li>`;
                 }
-                if (config['5tag'] && config['5tag'].length > 0) {
-                    html += `<li>5'标签: ${config['5tag'].join(', ')}</li>`;
+                if (options.patternErrate3 !== defaultOptions.patternErrate3) {
+                    html += `<li>3'端错误率: ${options.patternErrate3}</li>`;
                 }
-                if (config['3seq'] && config['3seq'].length > 0) {
-                    html += `<li>3'序列: ${config['3seq'].join(', ')}</li>`;
-                }
-                if (config['3tag'] && config['3tag'].length > 0) {
-                    html += `<li>3'标签: ${config['3tag'].join(', ')}</li>`;
+                if (options.match !== defaultOptions.match) {
+                    html += `<li>匹配模式: ${options.match}</li>`;
                 }
                 
                 html += '</ul></li>';
             }
         });
-        
         html += '</ul>';
     }
     
