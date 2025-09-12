@@ -56,10 +56,20 @@
         <div class="config-section">
             <div class="config-header">
                 <h2 class="config-title">拆分参数配置</h2>
-                <button class="global-config-btn" onclick="openGlobalConfigModal()">
-                    <span class="settings-icon">⚙</span>
-                    全局配置
-                </button>
+                <div class="config-buttons">
+                    <button class="global-config-btn" onclick="openGlobalConfigModal()">
+                        <span class="settings-icon">⚙</span>
+                        全局配置
+                    </button>
+                    <button class="show-code-btn" onclick="openCodeModal()">
+                        <span class="code-icon">📄</span>
+                        显示代码
+                    </button>
+                    <button class="download-config-btn" onclick="downloadConfig()">
+                        <span class="download-icon">⬇</span>
+                        配置下载
+                    </button>
+                </div>
             </div>
             <div class="config-table">
                 <table id="configTable">
@@ -165,7 +175,7 @@
                         </label>
                         <select class="options-config-select" id="match">
                             <option value="single" selected>single</option>
-                            <option value="multiple">dual</option>
+                            <option value="dual">dual</option>
                         </select>
                     </div>
                 </div>
@@ -318,11 +328,55 @@
         </div>
     </div>
 
+    <!-- 显示代码弹窗 -->
+    <div class="modal" id="codeModal">
+        <div class="modal-content code-modal">
+            <div class="modal-header">
+                <h3>运行代码</h3>
+                <button class="close-btn" onclick="closeCodeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="code-container">
+                    <pre id="generatedCode" class="code-display"></pre>
+                </div>
+                <div class="code-footer">
+                    <button class="copy-code-btn" onclick="copyCode()">
+                        <span class="copy-icon">📋</span>
+                        复制代码
+                    </button>
+                </div>
+                
+                <div class="code-description">
+                    <div class="description-section">
+                        <h3>配置说明</h3>
+                        <div id="configDescription" class="description-content"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- 重置成功提示框 -->
     <div id="resetSuccessToast" class="reset-success-toast">
         <div class="toast-content">
             <span class="toast-icon">✓</span>
             <span class="toast-message">配置重置成功！</span>
+        </div>
+    </div>
+
+    <!-- 删除警告提示框 -->
+    <div id="deleteWarningToast" class="delete-warning-toast">
+        <div class="toast-content">
+            <span class="toast-icon">⚠</span>
+            <span class="toast-message">至少需要保留一行配置！</span>
+        </div>
+    </div>
+
+    <!-- 复制成功提示框 -->
+    <div id="copySuccessToast" class="copy-success-toast">
+        <div class="toast-content">
+            <span class="toast-icon">✓</span>
+            <span class="toast-message">代码已复制到剪贴板！</span>
         </div>
     </div>
 

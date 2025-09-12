@@ -126,7 +126,7 @@ function createConfigRow() {
 function deleteRow(button) {
     const row = button.closest('tr');
     if (rowCount <= 1) {
-        alert('至少需要保留一行配置');
+        showDeleteWarningToast();
         return;
     }
     
@@ -547,6 +547,9 @@ window.addEventListener('click', function(event) {
     if (event.target === document.getElementById('globalConfigModal')) {
         closeGlobalConfigModal();
     }
+    if (event.target === document.getElementById('codeModal')) {
+        closeCodeModal();
+    }
 });
 
 // 键盘事件处理
@@ -558,6 +561,9 @@ document.addEventListener('keydown', function(event) {
         }
         if (document.getElementById('globalConfigModal').style.display === 'block') {
             closeGlobalConfigModal();
+        }
+        if (document.getElementById('codeModal').style.display === 'block') {
+            closeCodeModal();
         }
     }
     
@@ -997,6 +1003,20 @@ function showResetSuccessToast() {
     }
 }
 
+// 显示删除警告提示
+function showDeleteWarningToast() {
+    const toast = document.getElementById('deleteWarningToast');
+    if (toast) {
+        // 显示提示框
+        toast.classList.add('show');
+        
+        // 3秒后自动隐藏
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+}
+
 // 添加全局配置输入事件监听器
 function addGlobalConfigEventListeners() {
     // 监听所有输入框的变化
@@ -1306,3 +1326,492 @@ document.addEventListener('DOMContentLoaded', function() {
         initializeTooltipPositioning();
     }, 100);
 });
+
+// ==================== 代码生成和显示功能 ====================
+
+// 打开代码弹窗
+function openCodeModal() {
+    const modal = document.getElementById('codeModal');
+    const codeDisplay = document.getElementById('generatedCode');
+    const configDescription = document.getElementById('configDescription');
+    
+    // 生成代码
+    const generatedCode = generateJasperCode();
+    codeDisplay.textContent = generatedCode;
+    
+    // 生成配置说明
+    const configDesc = generateConfigDescription();
+    configDescription.innerHTML = configDesc;
+    
+    modal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+// 关闭代码弹窗
+function closeCodeModal() {
+    const modal = document.getElementById('codeModal');
+    modal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// 生成Jasper运行代码（纯净版本）
+function generateJasperCode() {
+    const globalConfig = getCurrentGlobalConfig();
+    const configData = collectConfigData();
+    
+    // 默认值定义
+    const defaults = {
+        threads: 20,
+        minLength: 100,
+        windowSize: '400,400',
+        writeType: 'type',
+        shift: 3,
+        maxdist: 4,
+        idSep: '%',
+        trimN: 0,
+        num: 500000,
+        pos: false,
+        fusion: '',
+        fusionErrrate: 0.1
+    };
+    
+    let code = 'jasper';
+    let params = [];
+    
+    // 检查并添加修改过的参数
+    if (globalConfig.threads !== defaults.threads) {
+        params.push(`--threads ${globalConfig.threads}`);
+    }
+    
+    if (globalConfig.minLength !== defaults.minLength) {
+        params.push(`--min-length ${globalConfig.minLength}`);
+    }
+    
+    if (globalConfig.windowSize !== defaults.windowSize) {
+        params.push(`--window-size ${globalConfig.windowSize}`);
+    }
+    
+    if (globalConfig.writeType !== defaults.writeType) {
+        params.push(`--write-type ${globalConfig.writeType}`);
+    }
+    
+    if (globalConfig.shift !== defaults.shift) {
+        params.push(`--shift ${globalConfig.shift}`);
+    }
+    
+    if (globalConfig.maxdist !== defaults.maxdist) {
+        params.push(`--maxdist ${globalConfig.maxdist}`);
+    }
+    
+    if (globalConfig.idSep !== defaults.idSep) {
+        params.push(`--id-sep "${globalConfig.idSep}"`);
+    }
+    
+    if (globalConfig.trimN !== defaults.trimN) {
+        params.push(`--trim-n ${globalConfig.trimN}`);
+    }
+    
+    if (globalConfig.num !== defaults.num) {
+        params.push(`--num ${globalConfig.num}`);
+    }
+    
+    if (globalConfig.pos !== defaults.pos) {
+        params.push('--pos');
+    }
+    
+    if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
+        params.push(`--fusion "${globalConfig.fusion}"`);
+        if (globalConfig.fusionErrrate !== defaults.fusionErrrate) {
+            params.push(`--fusion-errrate ${globalConfig.fusionErrrate}`);
+        }
+    }
+    
+    // 添加barcode相关参数
+    if (configData.length > 0) {
+        // 生成barcode列表文件内容
+        let barcodeContent = '';
+        configData.forEach((config, index) => {
+            const barcodeName = `Barcode${index + 1}`;
+            const options = getOptionsConfig(index);
+            
+            // 5'序列
+            if (config['5seq'] && config['5seq'].length > 0) {
+                config['5seq'].forEach(seq => {
+                    barcodeContent += `${barcodeName}\t5seq\t${seq}\n`;
+                });
+            }
+            
+            // 5'标签
+            if (config['5tag'] && config['5tag'].length > 0) {
+                config['5tag'].forEach(tag => {
+                    barcodeContent += `${barcodeName}\t5tag\t${tag}\n`;
+                });
+            }
+            
+            // 3'序列
+            if (config['3seq'] && config['3seq'].length > 0) {
+                config['3seq'].forEach(seq => {
+                    barcodeContent += `${barcodeName}\t3seq\t${seq}\n`;
+                });
+            }
+            
+            // 3'标签
+            if (config['3tag'] && config['3tag'].length > 0) {
+                config['3tag'].forEach(tag => {
+                    barcodeContent += `${barcodeName}\t3tag\t${tag}\n`;
+                });
+            }
+        });
+        
+        if (barcodeContent.trim()) {
+            params.push(`-p CB.list`);
+        }
+        
+        // 根据optionsConfigs的行数生成match和pattern-errate参数
+        const defaultOptions = { patternErrate: 0.2, match: 'single' };
+        let matchValues = [];
+        let patternErrateValues = [];
+        
+        // 为每一行生成对应的值
+        for (let i = 0; i < configData.length; i++) {
+            const options = getOptionsConfig(i);
+            matchValues.push(options.match);
+            patternErrateValues.push(options.patternErrate);
+        }
+        
+        // 检查是否有非默认值
+        let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
+        let hasCustomPatternErrate = patternErrateValues.some(value => value !== defaultOptions.patternErrate);
+        
+        // 添加match参数（逗号分隔）
+        if (hasCustomMatch) {
+            params.push(`--match ${matchValues.join(',')}`);
+        }
+        
+        // 添加pattern-errate参数（逗号分隔）
+        if (hasCustomPatternErrate) {
+            params.push(`--pattern-errate ${patternErrateValues.join(',')}`);
+        }
+    }
+    
+    // 添加pattern数据库参数（如果有fusion模式）
+    if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
+        params.push(`-f fusion.list`);
+    }
+    
+    // 构建最终命令，每个参数换行显示
+    let commandLines = ['jasper'];
+    
+    // 添加修改过的参数
+    if (params.length > 0) {
+        commandLines.push(...params);
+    }
+    
+    // 添加输入输出参数
+    commandLines.push('-i <输入文件路径>');
+    
+    if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
+        commandLines.push('-d pattern.db');
+    }
+    
+    if (configData.length > 0) {
+        commandLines.push('-p CB.list');
+    }
+    
+    commandLines.push('-o <输出目录路径>');
+    
+    // 用换行符连接所有参数
+    return commandLines.join(' \\\n  ');
+}
+
+// 生成配置说明
+function generateConfigDescription() {
+    const globalConfig = getCurrentGlobalConfig();
+    const configData = collectConfigData();
+    
+    // 默认值定义
+    const defaults = {
+        threads: 20,
+        minLength: 100,
+        windowSize: '400,400',
+        writeType: 'type',
+        shift: 3,
+        maxdist: 4,
+        idSep: '%',
+        trimN: 0,
+        num: 500000,
+        pos: false,
+        fusion: '',
+        fusionErrrate: 0.1
+    };
+    
+    let html = '';
+    let hasCustomConfig = false;
+    
+    // 检查是否有自定义的全局配置
+    if (globalConfig.threads !== defaults.threads ||
+        globalConfig.minLength !== defaults.minLength ||
+        globalConfig.windowSize !== defaults.windowSize ||
+        globalConfig.writeType !== defaults.writeType ||
+        globalConfig.shift !== defaults.shift ||
+        globalConfig.maxdist !== defaults.maxdist ||
+        globalConfig.idSep !== defaults.idSep ||
+        globalConfig.trimN !== defaults.trimN ||
+        globalConfig.num !== defaults.num ||
+        globalConfig.pos !== defaults.pos ||
+        (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) ||
+        globalConfig.fusionErrrate !== defaults.fusionErrrate) {
+        
+        hasCustomConfig = true;
+        html += '<h4>全局参数配置:</h4><ul>';
+        
+        if (globalConfig.threads !== defaults.threads) {
+            html += '<li><strong>线程数:</strong> ' + globalConfig.threads + '</li>';
+        }
+        if (globalConfig.minLength !== defaults.minLength) {
+            html += '<li><strong>最小长度:</strong> ' + globalConfig.minLength + '</li>';
+        }
+        if (globalConfig.windowSize !== defaults.windowSize) {
+            html += '<li><strong>窗口大小:</strong> ' + globalConfig.windowSize + '</li>';
+        }
+        if (globalConfig.writeType !== defaults.writeType) {
+            html += '<li><strong>写入类型:</strong> ' + globalConfig.writeType + '</li>';
+        }
+        if (globalConfig.shift !== defaults.shift) {
+            html += '<li><strong>位移值:</strong> ' + globalConfig.shift + '</li>';
+        }
+        if (globalConfig.maxdist !== defaults.maxdist) {
+            html += '<li><strong>最大距离:</strong> ' + globalConfig.maxdist + '</li>';
+        }
+        if (globalConfig.idSep !== defaults.idSep) {
+            html += '<li><strong>ID分隔符:</strong> <code>' + globalConfig.idSep + '</code></li>';
+        }
+        if (globalConfig.trimN !== defaults.trimN) {
+            html += '<li><strong>修剪N:</strong> ' + globalConfig.trimN + '</li>';
+        }
+        if (globalConfig.num !== defaults.num) {
+            html += '<li><strong>批处理数量:</strong> ' + globalConfig.num + '</li>';
+        }
+        if (globalConfig.pos !== defaults.pos) {
+            html += '<li><strong>位置检测:</strong> ' + (globalConfig.pos ? '启用' : '禁用') + '</li>';
+        }
+        if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
+            html += '<li><strong>Fusion模式:</strong> 启用</li>';
+            if (globalConfig.fusionErrrate !== defaults.fusionErrrate) {
+                html += '<li><strong>Fusion错误率:</strong> ' + globalConfig.fusionErrrate + '</li>';
+            }
+        }
+        
+        html += '</ul>';
+    }
+    
+    // Barcode配置说明
+    if (configData.length > 0) {
+        if (hasCustomConfig) {
+            html += '<h4>Barcode配置:</h4>';
+        } else {
+            html += '<h4>Barcode配置:</h4>';
+        }
+        html += '<ul>';
+        
+        // 生成选项配置参数列表
+        const defaultOptions = { patternErrate: 0.2, match: 'single' };
+        let matchValues = [];
+        let patternErrateValues = [];
+        
+        // 为每一行生成对应的值
+        for (let i = 0; i < configData.length; i++) {
+            const options = getOptionsConfig(i);
+            matchValues.push(options.match);
+            patternErrateValues.push(options.patternErrate);
+        }
+        
+        // 检查是否有非默认值
+        let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
+        let hasCustomPatternErrate = patternErrateValues.some(value => value !== defaultOptions.patternErrate);
+        
+        // 显示选项配置参数
+        if (hasCustomMatch || hasCustomPatternErrate) {
+            html += '<li><strong>选项配置参数:</strong><ul>';
+            if (hasCustomMatch) {
+                html += `<li>match: ${matchValues.join(',')}</li>`;
+            }
+            if (hasCustomPatternErrate) {
+                html += `<li>pattern-errate: ${patternErrateValues.join(',')}</li>`;
+            }
+            html += '</ul></li>';
+        }
+        
+        // 显示每个Barcode的详细配置
+        configData.forEach((config, index) => {
+            const barcodeName = `Barcode${index + 1}`;
+            let hasBarcodeConfig = false;
+            
+            // 检查是否有barcode配置
+            if ((config['5seq'] && config['5seq'].length > 0) ||
+                (config['5tag'] && config['5tag'].length > 0) ||
+                (config['3seq'] && config['3seq'].length > 0) ||
+                (config['3tag'] && config['3tag'].length > 0)) {
+                hasBarcodeConfig = true;
+            }
+            
+            if (hasBarcodeConfig) {
+                html += `<li><strong>${barcodeName}:</strong><ul>`;
+                
+                if (config['5seq'] && config['5seq'].length > 0) {
+                    html += `<li>5'序列: ${config['5seq'].join(', ')}</li>`;
+                }
+                if (config['5tag'] && config['5tag'].length > 0) {
+                    html += `<li>5'标签: ${config['5tag'].join(', ')}</li>`;
+                }
+                if (config['3seq'] && config['3seq'].length > 0) {
+                    html += `<li>3'序列: ${config['3seq'].join(', ')}</li>`;
+                }
+                if (config['3tag'] && config['3tag'].length > 0) {
+                    html += `<li>3'标签: ${config['3tag'].join(', ')}</li>`;
+                }
+                
+                html += '</ul></li>';
+            }
+        });
+        
+        html += '</ul>';
+    }
+    
+    // 如果没有自定义配置，显示提示信息
+    if (!hasCustomConfig && configData.length === 0) {
+        html = '<p style="color: #666; font-style: italic;">当前使用默认配置，所有参数均为系统默认值。</p>';
+    } else if (!hasCustomConfig && configData.length > 0) {
+        // 只有barcode配置，没有全局自定义配置
+        html = '<p style="color: #666; font-style: italic; margin-bottom: 15px;">全局参数使用默认配置。</p>' + html;
+    }
+    
+    return html;
+}
+
+
+// 复制代码到剪贴板
+function copyCode() {
+    const codeDisplay = document.getElementById('generatedCode');
+    const code = codeDisplay.textContent;
+    
+    // 使用现代剪贴板API
+    if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(code).then(() => {
+            showCopySuccessToast();
+        }).catch(err => {
+            console.error('复制失败:', err);
+            fallbackCopyTextToClipboard(code);
+        });
+    } else {
+        // 降级方案
+        fallbackCopyTextToClipboard(code);
+    }
+}
+
+// 降级复制方案
+function fallbackCopyTextToClipboard(text) {
+    const textArea = document.createElement("textarea");
+    textArea.value = text;
+    
+    // 避免滚动到底部
+    textArea.style.top = "0";
+    textArea.style.left = "0";
+    textArea.style.position = "fixed";
+    textArea.style.opacity = "0";
+    
+    document.body.appendChild(textArea);
+    textArea.focus();
+    textArea.select();
+    
+    try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+            showCopySuccessToast();
+        } else {
+            alert('复制失败，请手动复制代码');
+        }
+    } catch (err) {
+        console.error('降级复制失败:', err);
+        alert('复制失败，请手动复制代码');
+    }
+    
+    document.body.removeChild(textArea);
+}
+
+// 显示复制成功提示
+function showCopySuccessToast() {
+    const toast = document.getElementById('copySuccessToast');
+    if (toast) {
+        // 显示提示框
+        toast.classList.add('show');
+        
+        // 3秒后自动隐藏
+        setTimeout(() => {
+            toast.classList.remove('show');
+        }, 3000);
+    }
+}
+
+// 下载配置文件
+function downloadConfig() {
+    const globalConfig = getCurrentGlobalConfig();
+    const configData = collectConfigData();
+    
+    // 创建配置对象
+    const config = {
+        timestamp: new Date().toISOString(),
+        globalConfig: globalConfig,
+        barcodeConfigs: configData,
+        optionsConfigs: optionsConfigs,
+        version: '1.0.0',
+        description: 'Jasper拆分配置文件'
+    };
+    
+    // 生成JSON文件
+    const dataStr = JSON.stringify(config, null, 2);
+    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    
+    // 创建下载链接
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(dataBlob);
+    link.download = `jasper-config-${new Date().toISOString().split('T')[0]}.json`;
+    
+    // 触发下载
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // 显示下载成功提示
+    showDownloadSuccessToast();
+}
+
+// 显示下载成功提示
+function showDownloadSuccessToast() {
+    // 创建临时提示框
+    const toast = document.createElement('div');
+    toast.className = 'copy-success-toast';
+    toast.innerHTML = `
+        <div class="toast-content">
+            <span class="toast-icon">✓</span>
+            <span class="toast-message">配置文件下载成功！</span>
+        </div>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    // 显示提示框
+    setTimeout(() => {
+        toast.classList.add('show');
+    }, 100);
+    
+    // 3秒后自动隐藏并移除
+    setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => {
+            if (toast.parentNode) {
+                document.body.removeChild(toast);
+            }
+        }, 400);
+    }, 3000);
+}
