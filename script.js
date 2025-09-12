@@ -6,7 +6,6 @@ const maxRows = 3;
 // DOM 元素
 const tableBody = document.getElementById('tableBody');
 const addRowBtn = document.getElementById('addRowBtn');
-const refreshBtn = document.getElementById('refreshBtn');
 const leftTagContent = document.getElementById('leftTagContent');
 const rightTagContent = document.getElementById('rightTagContent');
 const leftPattern = document.getElementById('leftPattern');
@@ -40,7 +39,6 @@ document.addEventListener('DOMContentLoaded', function() {
 // 设置事件监听器
 function setupEventListeners() {
     addRowBtn.addEventListener('click', addNewRow);
-    refreshBtn.addEventListener('click', refreshDiagram);
     
     // 监听输入框变化
     tableBody.addEventListener('input', function(e) {
@@ -48,6 +46,11 @@ function setupEventListeners() {
             validateInput(e.target);
             // 如果fusion模式开启，自动更新fusion pattern
             updateFusionPatternIfNeeded();
+            // 延迟更新剪刀显示，确保所有数据保存完成后再执行
+            setTimeout(() => {
+                const configData = collectConfigData();
+                updateScissorsDisplay(configData);
+            }, 100);
         }
     });
     
@@ -72,6 +75,8 @@ function addNewRow() {
     
     // 更新barcode框的显示状态
     updateBarcodeVisibility(rowCount);
+    const configData = collectConfigData();
+    updateScissorsDisplay(configData);
     
     // 添加动画效果
     newRow.style.opacity = '0';
@@ -159,7 +164,8 @@ function updateAddButtonState() {
 function refreshDiagram() {
     const configData = collectConfigData();
     updateSequenceDisplay(configData);
-    
+
+    updateScissorsDisplay(configData);
     // 添加刷新动画
     refreshBtn.style.transform = 'scale(0.95)';
     setTimeout(() => {
@@ -201,6 +207,9 @@ function updateSequenceDisplay(configData) {
     // 收集所有5'和3'序列（用于pattern显示）
     const sequences5 = configData.map(item => item['5seq']).filter(seq => seq.length > 0);
     const sequences3 = configData.map(item => item['3seq']).filter(seq => seq.length > 0);
+    
+    // 延迟更新剪刀显示，确保所有数据保存完成后再执行
+    updateScissorsDisplay(configData);
     
     // 更新左侧Tag显示（显示第一个5'标签）
     if (tags5.length > 0) {
@@ -269,6 +278,80 @@ function updateSequenceDisplay(configData) {
         leftPattern: sequences5[0] || 'pattern1',
         rightPattern: sequences3[0] || 'pattern1'
     });
+}
+
+// 更新剪刀显示
+function updateScissorsDisplay(configData) {
+    console.log('🔄 开始执行剪刀显示更新，更新config...');
+    saveGlobalConfig();
+    // 获取全局配置中的trim_n值
+
+    const globalConfig = getCurrentGlobalConfig();
+    const trimN = globalConfig.trimN || 0;
+    
+    // 计算barcode数量
+    const barcodeCount = configData.length;
+    
+    // 计算剪刀位置
+    // 左侧剪刀位置：barcode数量 - trim_n + 1
+    const leftScissorsPosition = barcodeCount + 1 - trimN;
+    // 右侧剪刀位置：8 - barcode数量 + trim_n
+    const rightScissorsPosition = 8 - barcodeCount + trimN;
+    
+    // 输出关键信息到控制台
+    console.log('=== 剪刀显示更新（延迟执行） ===');
+    console.log('配置数据:', configData);
+    console.log('全局配置:', globalConfig);
+    console.log('剪刀位置计算:', {
+        barcodeCount,
+        trimN,
+        leftScissorsPosition,
+        rightScissorsPosition,
+        计算公式: {
+            左侧: `barcode数量(${barcodeCount}) - trim_n(${trimN}) = ${leftScissorsPosition}`,
+            右侧: `8 - barcode数量(${barcodeCount}) + trim_n(${trimN}) = ${rightScissorsPosition}`
+        }
+    });
+    
+    // 验证计算结果
+    if (leftScissorsPosition < 1 || leftScissorsPosition > 8) {
+        console.warn(`⚠️ 左侧剪刀位置超出范围: ${leftScissorsPosition} (应在1-8之间)`);
+    }
+    if (rightScissorsPosition < 1 || rightScissorsPosition > 8) {
+        console.warn(`⚠️ 右侧剪刀位置超出范围: ${rightScissorsPosition} (应在1-8之间)`);
+    }
+    
+    // 隐藏所有剪刀
+    console.log('隐藏所有剪刀元素...');
+    for (let i = 1; i <= 8; i++) {
+        const scissorsElement = document.querySelector(`.scissors-${i}`);
+        if (scissorsElement) {
+            scissorsElement.style.display = 'none';
+        }
+    }
+    
+    // 显示计算出的剪刀位置
+    if (leftScissorsPosition >= 1 && leftScissorsPosition <= 8) {
+        const leftScissorsElement = document.querySelector(`.scissors-${leftScissorsPosition}`);
+        if (leftScissorsElement) {
+            leftScissorsElement.style.display = 'block';
+            console.log(`✅ 显示左侧剪刀位置: ${leftScissorsPosition}`);
+        } else {
+            console.error(`❌ 找不到左侧剪刀元素: .scissors-${leftScissorsPosition}`);
+        }
+    }
+    
+    if (rightScissorsPosition >= 1 && rightScissorsPosition <= 8) {
+        const rightScissorsElement = document.querySelector(`.scissors-${rightScissorsPosition}`);
+        if (rightScissorsElement) {
+            rightScissorsElement.style.display = 'block';
+            console.log(`✅ 显示右侧剪刀位置: ${rightScissorsPosition}`);
+        } else {
+            console.error(`❌ 找不到右侧剪刀元素: .scissors-${rightScissorsPosition}`);
+        }
+    }
+    
+    console.log('=== 剪刀显示更新完成 ===');
 }
 
 // 更新Barcode框显示
@@ -1145,6 +1228,18 @@ function handleGlobalConfigInput(event) {
     
     // 更新样式
     updateInputStyle(elementId, value);
+    
+    // 如果trim_n发生变化，延迟更新剪刀显示
+    if (elementId === 'trimN') {
+        setTimeout(() => {
+            const configData = collectConfigData();
+            // 保存全局配置和configData
+            saveGlobalConfig();
+            saveOptionsConfig();
+            updateScissorsDisplay(configData);
+        }, 100);
+    }
+    
 }
 
 // 获取当前全局配置（供其他函数使用）

@@ -86,41 +86,140 @@ body {
 
 /* 左侧Barcode2框样式（红色） */
 .barcode2-left {
-    order: 2;
+    order: 3;
     width: 15%;
     background: #dc2626;
 }
 
 /* 左侧Barcode3框样式（蓝色） */
 .barcode3-left {
-    order: 3;
+    order: 5;
     width: 15%;
     background: #2563eb;
 }
 
 /* Reads结构框居中 */
 .reads-structure-box {
-    order: 4;
+    order: 7;
 }
 
 /* 右侧Barcode3框样式（蓝色） */
 .barcode3-right {
-    order: 5;
+    order: 9;
     width: 15%;
     background: #2563eb;
 }
 
 /* 右侧Barcode2框样式（红色） */
 .barcode2-right {
-    order: 6;
+    order: 11;
     width: 15%;
     background: #dc2626;
 }
 
 /* 右侧Barcode框特殊样式 */
 .right-barcode {
-    order: 7;
+    order: 13;
 }
+
+/* 剪刀样式 */
+.scissors {
+    display: flex;
+    align-items: center;
+    width: 1%;
+    justify-content: center;
+    position: relative;
+    font-size: 24px;
+    color: #dc2626;
+    z-index: 10;
+    pointer-events: none;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    animation: scissorsPulse 2s ease-in-out infinite;
+}
+.scissors-1 {
+    top: 80%;
+    left: 0;
+    order: 1;
+    transform: translate(-50%);
+}
+.scissors-2 {
+    top: 80%;
+    left: 0;
+    order: 2;
+    transform: translateY(-50%);
+}
+.scissors-3 {
+    top: 80%;
+    left: 0;
+    order: 4;
+    transform: translateY(-50%);
+}
+.scissors-4 {
+    top: 80%;
+    left: 0;
+    order: 6;
+    transform: translateY(-50%);
+}
+.scissors-5 {
+    top: 80%;
+    left: 0;
+    order: 8;
+    transform: translateY(-50%);
+}
+.scissors-6 {
+    top: 80%;
+    left: 0;
+    order: 10;
+    transform: translateY(-50%);
+}
+.scissors-7 {
+    top: 80%;
+    left: 0;
+    order: 12;
+    transform: translateY(-50%);
+}
+.scissors-8 {
+    top: 80%;
+    left: 0;
+    order: 14;
+    transform: translateY(-50%);
+}
+
+.scissors-left {
+    top: 80%;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+.scissors-right {
+    top: 80%;
+    left: 0;
+    transform: translateY(-50%);
+}
+
+/* 剪刀动画效果 */
+@keyframes scissorsPulse {
+    0%, 100% {
+        transform: translateY(-50%) scale(1);
+        opacity: 0.8;
+    }
+    50% {
+        transform: translateY(-50%) scale(1.1);
+        opacity: 1;
+    }
+}
+
+/* Window size 括号容器 */
+.window-size-brackets {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 5;
+}
+
 
 /* 页面主标题 */
 .page-title {
