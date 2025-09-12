@@ -57,8 +57,8 @@ document.addEventListener('DOMContentLoaded', function() {
 function setupEventListeners() {
     addRowBtn.addEventListener('click', addNewRow);
     
-    // 监听输入框变化
-    tableBody.addEventListener('input', function(e) {
+    // 监听输入框失去焦点时的变化
+    tableBody.addEventListener('blur', function(e) {
         if (e.target.classList.contains('seq-input') || e.target.classList.contains('tag-input')) {
             validateInput(e.target);
             updateFusionPatternIfNeeded();
@@ -68,7 +68,7 @@ function setupEventListeners() {
                 updateScissorsDisplay(configData);
             }, 100);
         }
-    });
+    }, true);
     
     // 监听fusion模式勾选框变化
     const fusionCheckbox = document.getElementById('fusionModeCheckbox');
@@ -156,6 +156,9 @@ function deleteRow(button) {
         return;
     }
     
+    // 获取要删除的行索引
+    const rowIndex = Array.from(tableBody.children).indexOf(row);
+    
     // 添加删除动画
     row.style.transition = 'all 0.3s ease';
     row.style.opacity = '0';
@@ -164,12 +167,61 @@ function deleteRow(button) {
     setTimeout(() => {
         row.remove();
         rowCount--;
+        
+        // 同步删除optionsConfigs中对应的数据
+        deleteOptionsConfigForRow(rowIndex);
+        
+        // 重新整理optionsConfigs的索引
+        reindexOptionsConfigs();
+        
         updateAddButtonState();
         // 更新barcode框的显示状态
         updateBarcodeVisibility(rowCount);
         // 重新计算并更新所有行的barcode标签
         updateBarcodeLabels();
+        
+        // 更新剪刀显示
+        const configData = collectConfigData();
+        updateScissorsDisplay(configData);
     }, 300);
+}
+
+// 删除指定行的选项配置
+function deleteOptionsConfigForRow(rowIndex) {
+    if (optionsConfigs[rowIndex] !== undefined) {
+        delete optionsConfigs[rowIndex];
+        console.log(`已删除第 ${rowIndex + 1} 行的选项配置`);
+    }
+}
+
+// 重新整理optionsConfigs的索引
+function reindexOptionsConfigs() {
+    const newOptionsConfigs = {};
+    const rows = tableBody.querySelectorAll('.config-row');
+    
+    // 创建一个映射，将当前行的DOM元素映射到其新的索引
+    const rowToNewIndex = new Map();
+    rows.forEach((row, newIndex) => {
+        rowToNewIndex.set(row, newIndex);
+    });
+    
+    // 遍历所有现有的optionsConfigs，找到对应的行并重新分配索引
+    Object.keys(optionsConfigs).forEach(oldIndexStr => {
+        const oldIndex = parseInt(oldIndexStr);
+        const oldRow = tableBody.children[oldIndex];
+        
+        if (oldRow && rowToNewIndex.has(oldRow)) {
+            const newIndex = rowToNewIndex.get(oldRow);
+            newOptionsConfigs[newIndex] = optionsConfigs[oldIndex];
+        }
+    });
+    
+    optionsConfigs = newOptionsConfigs;
+    
+    // 保存到localStorage
+    localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
+    
+    console.log('已重新整理optionsConfigs索引:', optionsConfigs);
 }
 
 // 更新添加按钮状态
@@ -215,9 +267,9 @@ function collectConfigData() {
         
         inputs.forEach(input => {
             const type = input.dataset.type;
-            const value = input.value.trim();
+            const value = input.value;
             // 将多行文本转换为数组，过滤空行
-            data[type] = value ? value.split('\n').filter(line => line.trim()) : [];
+            data[type] = value ? value.split('\n').filter(line => line.trim() !== '') : [];
         });
         
         // 添加选项配置
@@ -590,52 +642,79 @@ document.addEventListener('keydown', function(event) {
 
 // 输入验证
 function validateInput(input) {
-    const value = input.value.trim();
+    const value = input.value;
     const type = input.dataset.type;
     
-    // 序列输入验证（只允许ATCG字母）
-    if (type.includes('seq') && value) {
-        const lines = value.split('\n').filter(line => line.trim());
+    // 清除之前的错误状态
+    clearInputErrorState(input);
+    
+    // 序列输入验证（只允许ATCG字母，去除空行）
+    if (type.includes('seq')) {
+        // 去除空行并验证
+        const lines = value.split('\n').filter(line => line.trim() !== '');
         let allValid = true;
+        let invalidChars = [];
         
         for (let line of lines) {
+            const trimmedLine = line.trim();
+            // 检查是否只包含ATCG字母（不区分大小写）
             const validChars = /^[ATCG]*$/i;
-            if (!validChars.test(line.trim())) {
+            if (!validChars.test(trimmedLine)) {
                 allValid = false;
-                break;
+                // 找出无效字符
+                const invalidChar = trimmedLine.match(/[^ATCG]/i);
+                if (invalidChar && !invalidChars.includes(invalidChar[0])) {
+                    invalidChars.push(invalidChar[0]);
+                }
             }
         }
         
         if (!allValid) {
-            input.style.borderColor = '#ef4444';
-            input.title = '序列只能包含 A, T, C, G 字母，每行一个序列';
+            setInputErrorState(input, `序列只能包含 A, T, C, G 字母。发现无效字符: ${invalidChars.join(', ')}`);
             return false;
         } else {
-            input.style.borderColor = '#e2e8f0';
-            input.title = '';
+            // 如果验证通过，更新输入框内容（去除空行）
+            const cleanedValue = lines.join('\n');
+            if (cleanedValue !== value) {
+                input.value = cleanedValue;
+                // 触发input事件以更新其他相关逻辑
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         }
     }
     
-    // 标签输入验证（不允许特殊字符）
-    if (type.includes('tag') && value) {
-        const lines = value.split('\n').filter(line => line.trim());
+    // 标签输入验证（不允许特殊字符，去除空行）
+    if (type.includes('tag')) {
+        // 去除空行并验证
+        const lines = value.split('\n').filter(line => line.trim() !== '');
         let allValid = true;
+        let invalidChars = [];
         
         for (let line of lines) {
+            const trimmedLine = line.trim();
+            // 检查是否只包含字母、数字、下划线和连字符
             const validChars = /^[a-zA-Z0-9_-]*$/;
-            if (!validChars.test(line.trim())) {
+            if (!validChars.test(trimmedLine)) {
                 allValid = false;
-                break;
+                // 找出无效字符
+                const invalidChar = trimmedLine.match(/[^a-zA-Z0-9_-]/);
+                if (invalidChar && !invalidChars.includes(invalidChar[0])) {
+                    invalidChars.push(invalidChar[0]);
+                }
             }
         }
         
         if (!allValid) {
-            input.style.borderColor = '#ef4444';
-            input.title = '标签只能包含字母、数字、下划线和连字符，每行一个标签';
+            setInputErrorState(input, `标签只能包含字母、数字、下划线和连字符，每行一个标签。发现无效字符: ${invalidChars.join(', ')}`);
             return false;
         } else {
-            input.style.borderColor = '#e2e8f0';
-            input.title = '';
+            // 如果验证通过，更新输入框内容（去除空行）
+            const cleanedValue = lines.join('\n');
+            if (cleanedValue !== value) {
+                input.value = cleanedValue;
+                // 触发input事件以更新其他相关逻辑
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
         }
     }
     
@@ -643,6 +722,70 @@ function validateInput(input) {
     validateRowConsistency(input);
     
     return true;
+}
+
+// 设置输入框错误状态
+function setInputErrorState(input, message) {
+    // 添加错误样式
+    input.classList.add('input-error');
+    input.style.borderColor = '#ef4444';
+    input.style.backgroundColor = '#fef2f2';
+    input.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.1)';
+    input.title = message;
+    
+    // 添加震动动画
+    input.style.animation = 'shake 0.5s ease-in-out';
+    
+    // 震动动画结束后再显示错误消息，避免重影
+    setTimeout(() => {
+        input.style.animation = '';
+        // 创建或更新错误消息
+        showInputErrorMessage(input, message);
+    }, 500);
+}
+
+// 清除输入框错误状态
+function clearInputErrorState(input) {
+    input.classList.remove('input-error');
+    input.style.borderColor = '';
+    input.style.backgroundColor = '';
+    input.style.boxShadow = '';
+    input.title = '';
+    
+    // 移除错误消息
+    hideInputErrorMessage(input);
+}
+
+// 显示输入框错误消息
+function showInputErrorMessage(input, message) {
+    // 移除之前的错误消息
+    hideInputErrorMessage(input);
+    
+    // 创建错误消息元素
+    const errorMsg = document.createElement('div');
+    errorMsg.className = 'input-error-message';
+    errorMsg.textContent = message;
+    
+    // 将错误消息插入到输入框后面
+    input.parentNode.insertBefore(errorMsg, input.nextSibling);
+    
+    // 添加显示动画
+    setTimeout(() => {
+        errorMsg.classList.add('show');
+    }, 10);
+}
+
+// 隐藏输入框错误消息
+function hideInputErrorMessage(input) {
+    const existingError = input.parentNode.querySelector('.input-error-message');
+    if (existingError) {
+        existingError.classList.remove('show');
+        setTimeout(() => {
+            if (existingError.parentNode) {
+                existingError.parentNode.removeChild(existingError);
+            }
+        }, 300);
+    }
 }
 
 // 校验行数一致性
@@ -656,54 +799,102 @@ function validateRowConsistency(input) {
     const seq3Input = row.querySelector('textarea[data-type="3seq"]');
     const tag3Input = row.querySelector('textarea[data-type="3tag"]');
     
-    const seq5Lines = seq5Input.value.split('\n').filter(line => line.trim()).length;
-    const tag5Lines = tag5Input.value.split('\n').filter(line => line.trim()).length;
-    const seq3Lines = seq3Input.value.split('\n').filter(line => line.trim()).length;
-    const tag3Lines = tag3Input.value.split('\n').filter(line => line.trim()).length;
+    const seq5Lines = seq5Input.value.split('\n').filter(line => line.trim() !== '').length;
+    const tag5Lines = tag5Input.value.split('\n').filter(line => line.trim() !== '').length;
+    const seq3Lines = seq3Input.value.split('\n').filter(line => line.trim() !== '').length;
+    const tag3Lines = tag3Input.value.split('\n').filter(line => line.trim() !== '').length;
     
     // 校验5'序列和5'标签行数一致
     if (seq5Lines !== tag5Lines && (seq5Lines > 0 || tag5Lines > 0)) {
-        seq5Input.style.borderColor = '#f59e0b';
-        tag5Input.style.borderColor = '#f59e0b';
-        seq5Input.title = `5'序列和5'标签行数不一致（序列: ${seq5Lines}行，标签: ${tag5Lines}行）`;
-        tag5Input.title = `5'序列和5'标签行数不一致（序列: ${seq5Lines}行，标签: ${tag5Lines}行）`;
+        setInputWarningState(seq5Input, `5'序列和5'标签行数不一致（序列: ${seq5Lines}行，标签: ${tag5Lines}行）`);
+        setInputWarningState(tag5Input, `5'序列和5'标签行数不一致（序列: ${seq5Lines}行，标签: ${tag5Lines}行）`);
     } else {
-        // 如果之前没有其他错误，恢复默认样式
-        if (seq5Input.style.borderColor !== '#ef4444') {
-            seq5Input.style.borderColor = '#e2e8f0';
-            seq5Input.title = '';
+        // 如果之前没有其他错误，清除警告状态
+        if (!seq5Input.classList.contains('input-error')) {
+            clearInputWarningState(seq5Input);
         }
-        if (tag5Input.style.borderColor !== '#ef4444') {
-            tag5Input.style.borderColor = '#e2e8f0';
-            tag5Input.title = '';
+        if (!tag5Input.classList.contains('input-error')) {
+            clearInputWarningState(tag5Input);
         }
     }
     
     // 校验3'序列和3'标签行数一致
     if (seq3Lines !== tag3Lines && (seq3Lines > 0 || tag3Lines > 0)) {
-        seq3Input.style.borderColor = '#f59e0b';
-        tag3Input.style.borderColor = '#f59e0b';
-        seq3Input.title = `3'序列和3'标签行数不一致（序列: ${seq3Lines}行，标签: ${tag3Lines}行）`;
-        tag3Input.title = `3'序列和3'标签行数不一致（序列: ${seq3Lines}行，标签: ${tag3Lines}行）`;
+        setInputWarningState(seq3Input, `3'序列和3'标签行数不一致（序列: ${seq3Lines}行，标签: ${tag3Lines}行）`);
+        setInputWarningState(tag3Input, `3'序列和3'标签行数不一致（序列: ${seq3Lines}行，标签: ${tag3Lines}行）`);
     } else {
-        // 如果之前没有其他错误，恢复默认样式
-        if (seq3Input.style.borderColor !== '#ef4444') {
-            seq3Input.style.borderColor = '#e2e8f0';
-            seq3Input.title = '';
+        // 如果之前没有其他错误，清除警告状态
+        if (!seq3Input.classList.contains('input-error')) {
+            clearInputWarningState(seq3Input);
         }
-        if (tag3Input.style.borderColor !== '#ef4444') {
-            tag3Input.style.borderColor = '#e2e8f0';
-            tag3Input.title = '';
+        if (!tag3Input.classList.contains('input-error')) {
+            clearInputWarningState(tag3Input);
         }
     }
 }
 
-// 添加输入验证事件监听器
-tableBody.addEventListener('input', function(e) {
-    if (e.target.classList.contains('seq-input') || e.target.classList.contains('tag-input')) {
-        validateInput(e.target);
+// 设置输入框警告状态
+function setInputWarningState(input, message) {
+    // 如果已经有错误状态，不覆盖
+    if (input.classList.contains('input-error')) {
+        return;
     }
-});
+    
+    // 添加警告样式
+    input.classList.add('input-warning');
+    input.style.borderColor = '#f59e0b';
+    input.style.backgroundColor = '#fffbeb';
+    input.style.boxShadow = '0 0 0 3px rgba(245, 158, 11, 0.1)';
+    input.title = message;
+    
+    // 创建或更新警告消息
+    showInputWarningMessage(input, message);
+}
+
+// 清除输入框警告状态
+function clearInputWarningState(input) {
+    input.classList.remove('input-warning');
+    input.style.borderColor = '';
+    input.style.backgroundColor = '';
+    input.style.boxShadow = '';
+    input.title = '';
+    
+    // 移除警告消息
+    hideInputWarningMessage(input);
+}
+
+// 显示输入框警告消息
+function showInputWarningMessage(input, message) {
+    // 移除之前的警告消息
+    hideInputWarningMessage(input);
+    
+    // 创建警告消息元素
+    const warningMsg = document.createElement('div');
+    warningMsg.className = 'input-warning-message';
+    warningMsg.textContent = message;
+    
+    // 将警告消息插入到输入框后面
+    input.parentNode.insertBefore(warningMsg, input.nextSibling);
+    
+    // 添加显示动画
+    setTimeout(() => {
+        warningMsg.classList.add('show');
+    }, 10);
+}
+
+// 隐藏输入框警告消息
+function hideInputWarningMessage(input) {
+    const existingWarning = input.parentNode.querySelector('.input-warning-message');
+    if (existingWarning) {
+        existingWarning.classList.remove('show');
+        setTimeout(() => {
+            if (existingWarning.parentNode) {
+                existingWarning.parentNode.removeChild(existingWarning);
+            }
+        }, 300);
+    }
+}
+
 
 
 // 全局配置弹窗函数
@@ -1114,13 +1305,14 @@ function addGlobalConfigEventListeners() {
         if (element) {
             // 移除之前的事件监听器（避免重复添加）
             element.removeEventListener('input', handleGlobalConfigInput);
+            element.removeEventListener('blur', handleGlobalConfigInput);
             element.removeEventListener('change', handleGlobalConfigInput);
             
-            // 添加新的事件监听器
+            // 添加新的事件监听器 - 改为失去焦点时处理
             if (elementId === 'pos' || elementId === 'fusionModeEnabled') {
                 element.addEventListener('change', handleGlobalConfigInput);
             } else {
-                element.addEventListener('input', handleGlobalConfigInput);
+                element.addEventListener('blur', handleGlobalConfigInput);
             }
         }
     });
@@ -1242,8 +1434,8 @@ function getBarcode1Sequences() {
     const seq5Input = firstRow.querySelector('textarea[data-type="5seq"]');
     const seq3Input = firstRow.querySelector('textarea[data-type="3seq"]');
     
-    const sequences5 = seq5Input ? seq5Input.value.split('\n').filter(line => line.trim()) : [];
-    const sequences3 = seq3Input ? seq3Input.value.split('\n').filter(line => line.trim()) : [];
+    const sequences5 = seq5Input ? seq5Input.value.split('\n').filter(line => line.trim() !== '') : [];
+    const sequences3 = seq3Input ? seq3Input.value.split('\n').filter(line => line.trim() !== '') : [];
     
     // 合并5'和3'序列作为fusion pattern
     return [...sequences5, ...sequences3];
@@ -1701,32 +1893,139 @@ function downloadConfig() {
     const globalConfig = getCurrentGlobalConfig();
     const configData = collectConfigData();
     
-    // 创建配置对象
-    const config = {
-        timestamp: new Date().toISOString(),
-        globalConfig: globalConfig,
-        barcodeConfigs: configData,
-        optionsConfigs: optionsConfigs,
-        version: '1.0.0',
-        description: 'Jasper拆分配置文件'
-    };
+    try {
+        // 生成三种配置文件
+        const files = generateConfigFiles(configData, globalConfig);
+        
+        // 创建ZIP文件
+        createZipAndDownload(files);
+        
+        // 显示下载成功提示
+        showDownloadSuccessToast();
+    } catch (error) {
+        console.error('生成配置文件失败:', error);
+        alert('生成配置文件失败，请检查配置是否正确');
+    }
+}
+
+// 生成三种配置文件
+function generateConfigFiles(configData, globalConfig) {
+    const files = [];
     
-    // 生成JSON文件
-    const dataStr = JSON.stringify(config, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
+    // 1. 生成 pattern.db 文件
+    const patternDbContent = generatePatternDb(configData);
+    files.push({
+        name: 'pattern.db',
+        content: patternDbContent
+    });
     
-    // 创建下载链接
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(dataBlob);
-    link.download = `jasper-config-${new Date().toISOString().split('T')[0]}.json`;
+    // 2. 生成 barcodeX.list 文件
+    const barcodeFiles = generateBarcodeFiles(configData);
+    files.push(...barcodeFiles);
     
-    // 触发下载
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // 3. 生成 fusion.list 文件（如果fusion模式开启）
+    if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
+        const fusionContent = generateFusionList(configData);
+        files.push({
+            name: 'fusion.list',
+            content: fusionContent
+        });
+    }
     
-    // 显示下载成功提示
-    showDownloadSuccessToast();
+    return files;
+}
+
+// 生成 pattern.db 文件内容
+function generatePatternDb(configData) {
+    let content = '';
+    
+    configData.forEach((config, index) => {
+        // 添加5'标签和序列
+        if (config['5tag'] && config['5seq'] && config['5tag'].length === config['5seq'].length) {
+            for (let i = 0; i < config['5tag'].length; i++) {
+                content += `${config['5tag'][i]}\t${config['5seq'][i]}\n`;
+            }
+        }
+        
+        // 添加3'标签和序列
+        if (config['3tag'] && config['3seq'] && config['3tag'].length === config['3seq'].length) {
+            for (let i = 0; i < config['3tag'].length; i++) {
+                content += `${config['3tag'][i]}\t${config['3seq'][i]}\n`;
+            }
+        }
+    });
+    
+    return content;
+}
+
+// 生成 barcodeX.list 文件内容
+function generateBarcodeFiles(configData) {
+    const files = [];
+    
+    configData.forEach((config, index) => {
+        const barcodeNumber = index + 1;
+        let content = '#barcode_F\tbarcode_R\ttype\n';
+        
+        // 确保5'标签和3'标签数量一致
+        const tag5List = config['5tag'] || [];
+        const tag3List = config['3tag'] || [];
+        const minLength = Math.min(tag5List.length, tag3List.length);
+        
+        for (let i = 0; i < minLength; i++) {
+            const barcodeF = tag5List[i];
+            const barcodeR = tag3List[i];
+            const type = `${barcodeF}_${barcodeR}`;
+            content += `${barcodeF}\t${barcodeR}\t${type}\n`;
+        }
+        
+        files.push({
+            name: `barcode${barcodeNumber}.list`,
+            content: content
+        });
+    });
+    
+    return files;
+}
+
+// 生成 fusion.list 文件内容
+function generateFusionList(configData) {
+    // fusion.list的内容为barcode1.list的内容
+    if (configData.length > 0) {
+        const barcode1Content = generateBarcodeFiles([configData[0]])[0].content;
+        return barcode1Content;
+    }
+    return '';
+}
+
+// 创建ZIP文件并下载
+function createZipAndDownload(files) {
+    // 检查JSZip库是否已加载
+    if (typeof JSZip === 'undefined') {
+        alert('ZIP库未加载，请刷新页面后重试');
+        return;
+    }
+    
+    // 使用JSZip创建ZIP文件
+    const zip = new JSZip();
+    
+    files.forEach(file => {
+        zip.file(file.name, file.content);
+    });
+    
+    zip.generateAsync({ type: 'blob' }).then(function(content) {
+        // 创建下载链接
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(content);
+        link.download = `jasper-config-${new Date().toISOString().split('T')[0]}.zip`;
+        
+        // 触发下载
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }).catch(function(error) {
+        console.error('创建ZIP文件失败:', error);
+        alert('创建ZIP文件失败，请重试');
+    });
 }
 
 // 显示下载成功提示
@@ -1737,7 +2036,7 @@ function showDownloadSuccessToast() {
     toast.innerHTML = `
         <div class="toast-content">
             <span class="toast-icon">✓</span>
-            <span class="toast-message">配置文件下载成功！</span>
+            <span class="toast-message">配置文件ZIP包下载成功！包含pattern.db、barcodeX.list等文件</span>
         </div>
     `;
     
@@ -1806,8 +2105,8 @@ function handleArrowClick(button) {
 
 // 获取DNA序列的反向互补序列
 function getReverseComplement(sequence) {
-    // 将输入按行分割
-    const lines = sequence.split('\n');
+    // 将输入按行分割，过滤空行
+    const lines = sequence.split('\n').filter(line => line.trim() !== '');
     
     // 处理每一行
     const processedLines = lines.map(line => {
@@ -1848,8 +2147,8 @@ function getReverseComplement(sequence) {
 
 // 获取添加Rev-前缀的标签
 function getRevTag(tagContent) {
-    // 将输入按行分割
-    const lines = tagContent.split('\n');
+    // 将输入按行分割，过滤空行
+    const lines = tagContent.split('\n').filter(line => line.trim() !== '');
     
     // 处理每一行
     const processedLines = lines.map(line => {

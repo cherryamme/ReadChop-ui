@@ -486,6 +486,7 @@ th {
 td {
     padding: 12px;
     border-bottom: 1px solid #e2e8f0;
+    position: relative;
 }
 
 /* Barcode标签列样式 */
@@ -640,6 +641,9 @@ td {
     min-height: 60px;
     font-family: 'Courier New', monospace;
     line-height: 1.4;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .seq-input:focus, .tag-input:focus {
@@ -651,6 +655,90 @@ td {
 .seq-input::placeholder, .tag-input::placeholder {
     color: #94a3b8;
     white-space: pre-line;
+}
+
+/* 输入框验证状态样式 */
+.seq-input:invalid, .tag-input:invalid {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+}
+
+.seq-input:valid, .tag-input:valid {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+}
+
+/* 序列输入框特殊样式 */
+.seq-input {
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+}
+
+.seq-input:focus {
+    background: white;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* 标签输入框特殊样式 */
+.tag-input {
+    background: linear-gradient(135deg, #fefce8 0%, #ffffff 100%);
+}
+
+.tag-input:focus {
+    background: white;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+/* 验证错误状态样式 */
+.seq-input[style*="border-color: #ef4444"], .tag-input[style*="border-color: #ef4444"] {
+    border-color: #ef4444 !important;
+    background-color: #fef2f2 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+    animation: shake 0.5s ease-in-out;
+}
+
+/* 验证警告状态样式 */
+.seq-input[style*="border-color: #f59e0b"], .tag-input[style*="border-color: #f59e0b"] {
+    border-color: #f59e0b !important;
+    background-color: #fffbeb !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1) !important;
+}
+
+/* 验证成功状态样式 */
+.seq-input[style*="border-color: #e2e8f0"], .tag-input[style*="border-color: #e2e8f0"] {
+    border-color: #e2e8f0 !important;
+    background-color: white !important;
+    box-shadow: none !important;
+}
+
+/* 输入框震动动画 */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+/* 输入框提示信息样式 */
+.seq-input[title], .tag-input[title] {
+    position: relative;
+}
+
+.seq-input[title]:hover::after, .tag-input[title]:hover::after {
+    content: attr(title);
+    position: absolute;
+    bottom: 100%;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: normal;
+    z-index: 1000;
+    margin-bottom: 5px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
 /* 按钮样式 */
@@ -1073,6 +1161,7 @@ td {
     margin-top: 0;
     flex-shrink: 0;
     background: transparent;
+    gap: 12px;
 }
 
 /* 代码说明区域样式 */
@@ -1433,6 +1522,7 @@ td {
 
 .config-input, .config-textarea, .config-select {
     padding: 8px 12px;
+    white-space: pre-wrap;
     border: 1px solid #d1d5db;
     border-radius: 6px;
     font-size: 14px;
@@ -1473,6 +1563,9 @@ td {
     min-height: 60px;
     font-family: 'Courier New', monospace;
     line-height: 1.4;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
 }
 
 .config-select {
@@ -1823,4 +1916,68 @@ td {
     background: #94a3b8;
     transform: none;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+/* 输入框错误和警告状态样式 */
+.input-error {
+    border-color: #ef4444 !important;
+    background-color: #fef2f2 !important;
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+}
+
+.input-warning {
+    border-color: #f59e0b !important;
+    background-color: #fffbeb !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.1) !important;
+}
+
+/* 错误消息样式 */
+.input-error-message {
+    font-size: 12px;
+    color: #dc2626;
+    padding: 4px 8px;
+    background-color: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 4px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    position: relative;
+    margin-top: 4px;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.input-error-message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 警告消息样式 */
+.input-warning-message {
+    font-size: 12px;
+    color: #a78b8b;
+    padding: 4px 8px;
+    background-color: #fffbeb;
+    border: 1px solid #fed7aa;
+    border-radius: 4px;
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    position: relative;
+    margin-top: 4px;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.input-warning-message.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* 震动动画 */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+    20%, 40%, 60%, 80% { transform: translateX(2px); }
 }

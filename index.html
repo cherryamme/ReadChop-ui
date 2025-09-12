@@ -341,6 +341,10 @@
                     <pre id="generatedCode" class="code-display line-numbers"><code class="language-bash"></code></pre>
                 </div>
                 <div class="code-footer">
+                    <button class="download-config-btn" onclick="downloadConfig()">
+                        <span class="download-icon">⬇</span>
+                        配置下载
+                    </button>
                     <button class="copy-code-btn" onclick="copyCode()">
                         <span class="copy-icon">⎘</span>
                         复制代码
@@ -385,6 +389,8 @@
         src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/line-numbers/prism-line-numbers.min.css"
         rel="stylesheet" />
+    <!-- JSZip库用于创建ZIP文件 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <script src="script.js"></script>
 </body>
