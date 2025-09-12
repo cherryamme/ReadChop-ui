@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jasper拆分配置文件</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 页面主标题 -->
+        <h1 class="page-title">jasper拆分配置文件</h1>
+        
+        <!-- Reads结构示意图区域 -->
+        <div class="sequence-diagram">
+            <div class="diagram-title">reads结构示意图</div>
+            <!-- 左侧Barcode框 -->
+            <div class="barcode-box left-barcode">
+                <div class="barcode-label">Barcode1</div>
+            </div>
+            
+            <!-- 左侧Barcode2框（红色） -->
+            <div class="barcode-box barcode2-left" style="display: none;">
+                <div class="barcode-label">Barcode2</div>
+            </div>
+            
+            <!-- 左侧Barcode3框（蓝色） -->
+            <div class="barcode-box barcode3-left" style="display: none;">
+                <div class="barcode-label">Barcode3</div>
+            </div>
+            
+            <!-- Reads结构框 -->
+            <div class="reads-structure-box">
+                <div class="reads-label">Reads Structure</div>
+            </div>
+            
+            <!-- 右侧Barcode3框（蓝色） -->
+            <div class="barcode-box barcode3-right" style="display: none;">
+                <div class="barcode-label">Barcode3</div>
+            </div>
+            
+            <!-- 右侧Barcode2框（红色） -->
+            <div class="barcode-box barcode2-right" style="display: none;">
+                <div class="barcode-label">Barcode2</div>
+            </div>
+            
+            <!-- 右侧Barcode框 -->
+            <div class="barcode-box right-barcode">
+                <div class="barcode-label">Barcode1</div>
+            </div>
+        </div>
+
+        <!-- 配置表格区域 -->
+        <div class="config-section">
+            <div class="config-header">
+                <h2 class="config-title">拆分参数配置</h2>
+                <button class="global-config-btn" onclick="openGlobalConfigModal()">
+                    <span class="settings-icon">⚙</span>
+                    全局配置
+                </button>
+            </div>
+            <div class="config-table">
+                <table id="configTable">
+                <thead>
+                    <tr>
+                        <th>Barcode</th>
+                        <th>5'序列</th>
+                        <th>5'标签</th>
+                        <th>3'序列</th>
+                        <th>3'标签</th>
+                        <th>选项</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- 初始行 -->
+                    <tr class="config-row">
+                        <td class="barcode-label-cell">
+                            <span class="barcode-text">Barcode1</span>
+                        </td>
+                        <td>
+                            <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" class="seq-input" data-type="5seq" rows="3"></textarea>
+                        </td>
+                        <td>
+                            <textarea placeholder="如: FLAG&#10;MYC&#10;HA" class="tag-input" data-type="5tag" rows="3"></textarea>
+                        </td>
+                        <td>
+                            <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" class="seq-input" data-type="3seq" rows="3"></textarea>
+                        </td>
+                        <td>
+                            <textarea placeholder="如: HA&#10;V5&#10;FLAG" class="tag-input" data-type="3tag" rows="3"></textarea>
+                        </td>
+                        <td>
+                            <button class="options-btn" onclick="openOptionsModal(this)">
+                                <span class="gear-icon">⚙</span>
+                            </button>
+                        </td>
+                        <td>
+                            <button class="delete-btn" onclick="deleteRow(this)">
+                                <span class="trash-icon">🗑</span>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <!-- 添加行按钮 -->
+            <button class="add-row-btn" id="addRowBtn">
+                <span class="plus-icon">+</span>
+            </button>
+            </div>
+            
+            <!-- 说明文档区域 -->
+        </div>
+        <div class="documentation">
+            <h2>使用说明</h2>
+            <div class="doc-content">
+                <p><strong>配置说明：</strong></p>
+                <ul>
+                    <li>5'序列：输入5'端的DNA序列，每行一个序列</li>
+                    <li>5'标签：输入5'端的标签名称，每行一个标签</li>
+                    <li>3'序列：输入3'端的DNA序列，每行一个序列</li>
+                    <li>3'标签：输入3'端的标签名称，每行一个标签</li>
+                    <li>行数要求：5'序列和5'标签行数必须一致，3'序列和3'标签行数必须一致</li>
+                    <li>选项：点击齿轮图标进行高级配置</li>
+                </ul>
+                <p><strong>操作说明：</strong></p>
+                <ul>
+                    <li>点击"+"按钮添加新的配置行</li>
+                    <li>点击"🗑"按钮删除对应配置行</li>
+                    <li>点击"全局配置"按钮进行全局参数设置</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Options弹窗 -->
+    <div class="modal" id="optionsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>选项设置</h3>
+                <button class="close-btn" onclick="closeOptionsModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>选项配置功能待实现...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 全局配置弹窗 -->
+    <div class="modal" id="globalConfigModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>全局配置</h3>
+                <button class="close-btn" onclick="closeGlobalConfigModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="global-config-grid">
+                    <!-- 第一行 -->
+                    <div class="config-item">
+                        <label class="config-label">
+                            threads
+                            <span class="help-icon" title="Number of threads">?</span>
+                        </label>
+                        <input type="number" class="config-input" id="threads" value="20" placeholder="20">
+                    </div>
+                    <div class="config-item">
+                        <label class="config-label">
+                            min-length
+                            <span class="help-icon" title="Filter reads by minimum length">?</span>
+                        </label>
+                        <input type="number" class="config-input" id="minLength" value="100" placeholder="100">
+                    </div>
+                    
+                    <!-- 第二行 -->
+                    <div class="config-item">
+                        <label class="config-label">
+                            fusion
+                            <span class="help-icon" title="Fusion pattern to detect fusion">?</span>
+                        </label>
+                        <textarea class="config-textarea" id="fusion" placeholder="Fusion pattern (leave empty to disable)"></textarea>
+                    </div>
+                    <div class="config-item">
+                        <label class="config-label">
+                            fusion-errrate
+                            <span class="help-icon" title="Fusion error rate">?</span>
+                        </label>
+                        <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1" placeholder="0.2">
+                    </div>
+                    
+                    <!-- 第三行 -->
+                    <div class="config-item">
+                        <label class="config-label">
+                            window-size
+                            <span class="help-icon" title="Window size to find patterns <left,right>">?</span>
+                        </label>
+                        <input type="text" class="config-input" id="windowSize" value="400,400" placeholder="400,400">
+                    </div>
+                    <div class="config-item">
+                        <label class="config-label">
+                            write-type
+                            <span class="help-icon" title="Write type for split output [default: type] [possible values: names, type]">?</span>
+                        </label>
+                        <select class="config-select" id="writeType">
+                            <option value="type" selected>type</option>
+                            <option value="names">names</option>
+                        </select>
+                    </div>
+                    
+                    <!-- 第四行 -->
+                    <div class="config-item">
+                        <label class="config-label">
+                            pos
+                            <span class="help-icon" title="Detect patterns based on previous pattern positions for accuracy">?</span>
+                        </label>
+                        <input type="checkbox" class="config-checkbox" id="pos">
+                    </div>
+                    <div class="config-item">
+                        <!-- 空位保持布局 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

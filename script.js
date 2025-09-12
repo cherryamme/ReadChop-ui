@@ -1,0 +1,682 @@
+// 全局变量
+let rowCount = 1;
+const maxRows = 3;
+
+// DOM 元素
+const tableBody = document.getElementById('tableBody');
+const addRowBtn = document.getElementById('addRowBtn');
+const refreshBtn = document.getElementById('refreshBtn');
+const leftTagContent = document.getElementById('leftTagContent');
+const rightTagContent = document.getElementById('rightTagContent');
+const leftPattern = document.getElementById('leftPattern');
+const rightPattern = document.getElementById('rightPattern');
+const optionsModal = document.getElementById('optionsModal');
+
+// Barcode框元素
+const leftBarcode = document.querySelector('.left-barcode .barcode-label');
+const rightBarcode = document.querySelector('.right-barcode .barcode-label');
+const barcode2LeftBox = document.querySelector('.barcode2-left');
+const barcode2RightBox = document.querySelector('.barcode2-right');
+const barcode3LeftBox = document.querySelector('.barcode3-left');
+const barcode3RightBox = document.querySelector('.barcode3-right');
+const barcode2LeftLabel = document.querySelector('.barcode2-left .barcode-label');
+const barcode2RightLabel = document.querySelector('.barcode2-right .barcode-label');
+const barcode3LeftLabel = document.querySelector('.barcode3-left .barcode-label');
+const barcode3RightLabel = document.querySelector('.barcode3-right .barcode-label');
+
+// 初始化
+document.addEventListener('DOMContentLoaded', function() {
+    updateAddButtonState();
+    setupEventListeners();
+    // 初始化时更新barcode显示
+    refreshDiagram();
+});
+
+// 设置事件监听器
+function setupEventListeners() {
+    addRowBtn.addEventListener('click', addNewRow);
+    refreshBtn.addEventListener('click', refreshDiagram);
+    
+    // 监听输入框变化
+    tableBody.addEventListener('input', function(e) {
+        if (e.target.classList.contains('seq-input') || e.target.classList.contains('tag-input')) {
+            validateInput(e.target);
+        }
+    });
+}
+
+// 添加新行
+function addNewRow() {
+    if (rowCount >= maxRows) {
+        alert(`最多只能添加 ${maxRows} 行配置`);
+        return;
+    }
+    
+    const newRow = createConfigRow();
+    tableBody.appendChild(newRow);
+    rowCount++;
+    updateAddButtonState();
+    
+    // 更新barcode框的显示状态
+    updateBarcodeVisibility(rowCount);
+    
+    // 添加动画效果
+    newRow.style.opacity = '0';
+    newRow.style.transform = 'translateY(20px)';
+    setTimeout(() => {
+        newRow.style.transition = 'all 0.3s ease';
+        newRow.style.opacity = '1';
+        newRow.style.transform = 'translateY(0)';
+    }, 10);
+}
+
+// 创建配置行
+function createConfigRow() {
+    const row = document.createElement('tr');
+    row.className = 'config-row';
+    
+    // 根据当前行数确定barcode标签
+    const barcodeLabel = `Barcode${rowCount + 1}`;
+    
+    row.innerHTML = `
+        <td class="barcode-label-cell">
+            <span class="barcode-text">${barcodeLabel}</span>
+        </td>
+        <td>
+            <textarea placeholder="如: ATGCGTA&#10;ATGCGTC&#10;ATGCGTG" class="seq-input" data-type="5seq" rows="3"></textarea>
+        </td>
+        <td>
+            <textarea placeholder="如: FLAG&#10;MYC&#10;HA" class="tag-input" data-type="5tag" rows="3"></textarea>
+        </td>
+        <td>
+            <textarea placeholder="如: CGTACGT&#10;CGTACGC&#10;CGTACGG" class="seq-input" data-type="3seq" rows="3"></textarea>
+        </td>
+        <td>
+            <textarea placeholder="如: HA&#10;V5&#10;FLAG" class="tag-input" data-type="3tag" rows="3"></textarea>
+        </td>
+        <td>
+            <button class="options-btn" onclick="openOptionsModal(this)">
+                <span class="gear-icon">⚙</span>
+            </button>
+        </td>
+        <td>
+            <button class="delete-btn" onclick="deleteRow(this)">
+                <span class="trash-icon">🗑</span>
+            </button>
+        </td>
+    `;
+    
+    return row;
+}
+
+// 删除行
+function deleteRow(button) {
+    const row = button.closest('tr');
+    if (rowCount <= 1) {
+        alert('至少需要保留一行配置');
+        return;
+    }
+    
+    // 添加删除动画
+    row.style.transition = 'all 0.3s ease';
+    row.style.opacity = '0';
+    row.style.transform = 'translateX(-100%)';
+    
+    setTimeout(() => {
+        row.remove();
+        rowCount--;
+        updateAddButtonState();
+        // 更新barcode框的显示状态
+        updateBarcodeVisibility(rowCount);
+    }, 300);
+}
+
+// 更新添加按钮状态
+function updateAddButtonState() {
+    if (rowCount >= maxRows) {
+        addRowBtn.disabled = true;
+        addRowBtn.title = `最多只能添加 ${maxRows} 行配置`;
+    } else {
+        addRowBtn.disabled = false;
+        addRowBtn.title = '添加新行';
+    }
+}
+
+// 刷新示意图
+function refreshDiagram() {
+    const configData = collectConfigData();
+    updateSequenceDisplay(configData);
+    
+    // 添加刷新动画
+    refreshBtn.style.transform = 'scale(0.95)';
+    setTimeout(() => {
+        refreshBtn.style.transform = 'scale(1)';
+    }, 150);
+}
+
+// 收集配置数据
+function collectConfigData() {
+    const rows = tableBody.querySelectorAll('.config-row');
+    const configData = [];
+    
+    rows.forEach(row => {
+        const inputs = row.querySelectorAll('textarea');
+        const data = {};
+        
+        inputs.forEach(input => {
+            const type = input.dataset.type;
+            const value = input.value.trim();
+            // 将多行文本转换为数组，过滤空行
+            data[type] = value ? value.split('\n').filter(line => line.trim()) : [];
+        });
+        
+        configData.push(data);
+    });
+    
+    return configData;
+}
+
+// 更新reads结构显示
+function updateSequenceDisplay(configData) {
+    // 收集所有5'和3'标签（显示第一个标签）
+    const tags5 = configData.map(item => item['5tag']).filter(tag => tag.length > 0);
+    const tags3 = configData.map(item => item['3tag']).filter(tag => tag.length > 0);
+    
+    // 收集所有5'和3'序列（用于pattern显示）
+    const sequences5 = configData.map(item => item['5seq']).filter(seq => seq.length > 0);
+    const sequences3 = configData.map(item => item['3seq']).filter(seq => seq.length > 0);
+    
+    // 更新左侧Tag显示（显示第一个5'标签）
+    if (tags5.length > 0) {
+        leftTagContent.textContent = tags5[0][0];
+        leftTagContent.style.background = '#dbeafe';
+        leftTagContent.style.borderColor = '#3b82f6';
+    } else {
+        leftTagContent.textContent = '-';
+        leftTagContent.style.background = '#f1f5f9';
+        leftTagContent.style.borderColor = '#e2e8f0';
+    }
+    
+    // 更新右侧Tag显示（显示第一个3'标签）
+    if (tags3.length > 0) {
+        rightTagContent.textContent = tags3[0][0];
+        rightTagContent.style.background = '#dbeafe';
+        rightTagContent.style.borderColor = '#3b82f6';
+    } else {
+        rightTagContent.textContent = '-';
+        rightTagContent.style.background = '#f1f5f9';
+        rightTagContent.style.borderColor = '#e2e8f0';
+    }
+    
+    // 更新左侧Pattern显示（显示第一个5'序列）
+    if (sequences5.length > 0) {
+        leftPattern.textContent = sequences5[0][0].substring(0, 8) + (sequences5[0][0].length > 8 ? '...' : '');
+    } else {
+        leftPattern.textContent = 'pattern1';
+    }
+    
+    // 更新右侧Pattern显示（显示第一个3'序列）
+    if (sequences3.length > 0) {
+        rightPattern.textContent = sequences3[0][0].substring(0, 8) + (sequences3[0][0].length > 8 ? '...' : '');
+    } else {
+        rightPattern.textContent = 'pattern1';
+    }
+    
+    // 更新Barcode框显示
+    updateBarcodeDisplay(sequences5, sequences3);
+    
+    // 根据配置行数显示/隐藏barcode2和barcode3
+    updateBarcodeVisibility(configData.length);
+    
+    // 添加更新动画
+    leftTagContent.style.transform = 'scale(1.05)';
+    rightTagContent.style.transform = 'scale(1.05)';
+    leftPattern.style.transform = 'scale(1.05)';
+    rightPattern.style.transform = 'scale(1.05)';
+    
+    setTimeout(() => {
+        leftTagContent.style.transform = 'scale(1)';
+        rightTagContent.style.transform = 'scale(1)';
+        leftPattern.style.transform = 'scale(1)';
+        rightPattern.style.transform = 'scale(1)';
+    }, 200);
+    
+    // 在控制台输出配置信息（用于调试）
+    console.log('当前配置:', {
+        sequences5,
+        tags5,
+        sequences3,
+        tags3,
+        totalRows: configData.length,
+        leftTag: tags5[0] || '-',
+        rightTag: tags3[0] || '-',
+        leftPattern: sequences5[0] || 'pattern1',
+        rightPattern: sequences3[0] || 'pattern1'
+    });
+}
+
+// 更新Barcode框显示
+function updateBarcodeDisplay(sequences5, sequences3) {
+    // 更新左侧Barcode（基于5'序列）
+    if (sequences5.length > 0) {
+        const barcode5 = generateBarcodeFromSequence(sequences5[0][0]);
+        leftBarcode.textContent = barcode5;
+    } else {
+        leftBarcode.textContent = 'BC1';
+    }
+    
+    // 更新右侧Barcode（基于3'序列）
+    if (sequences3.length > 0) {
+        const barcode3 = generateBarcodeFromSequence(sequences3[0][0]);
+        rightBarcode.textContent = barcode3;
+    } else {
+        rightBarcode.textContent = 'BC2';
+    }
+    
+    // 更新左侧Barcode2（基于第二行5'序列）
+    if (sequences5.length > 1) {
+        const barcode2 = generateBarcodeFromSequence(sequences5[1][0]);
+        barcode2LeftLabel.textContent = barcode2;
+    } else {
+        barcode2LeftLabel.textContent = 'BC2';
+    }
+    
+    // 更新右侧Barcode2（基于第二行3'序列）
+    if (sequences3.length > 1) {
+        const barcode2 = generateBarcodeFromSequence(sequences3[1][0]);
+        barcode2RightLabel.textContent = barcode2;
+    } else {
+        barcode2RightLabel.textContent = 'BC2';
+    }
+    
+    // 更新左侧Barcode3（基于第三行5'序列）
+    if (sequences5.length > 2) {
+        const barcode3 = generateBarcodeFromSequence(sequences5[2][0]);
+        barcode3LeftLabel.textContent = barcode3;
+    } else {
+        barcode3LeftLabel.textContent = 'BC3';
+    }
+    
+    // 更新右侧Barcode3（基于第三行3'序列）
+    if (sequences3.length > 2) {
+        const barcode3 = generateBarcodeFromSequence(sequences3[2][0]);
+        barcode3RightLabel.textContent = barcode3;
+    } else {
+        barcode3RightLabel.textContent = 'BC3';
+    }
+    
+    // 添加Barcode更新动画
+    leftBarcode.style.transform = 'scale(1.1)';
+    rightBarcode.style.transform = 'scale(1.1)';
+    if (barcode2LeftBox.style.display !== 'none') {
+        barcode2LeftLabel.style.transform = 'scale(1.1)';
+        barcode2RightLabel.style.transform = 'scale(1.1)';
+    }
+    if (barcode3LeftBox.style.display !== 'none') {
+        barcode3LeftLabel.style.transform = 'scale(1.1)';
+        barcode3RightLabel.style.transform = 'scale(1.1)';
+    }
+    
+    setTimeout(() => {
+        leftBarcode.style.transform = 'scale(1)';
+        rightBarcode.style.transform = 'scale(1)';
+        barcode2LeftLabel.style.transform = 'scale(1)';
+        barcode2RightLabel.style.transform = 'scale(1)';
+        barcode3LeftLabel.style.transform = 'scale(1)';
+        barcode3RightLabel.style.transform = 'scale(1)';
+    }, 200);
+}
+
+// 根据配置行数显示/隐藏barcode2和barcode3
+function updateBarcodeVisibility(rowCount) {
+    console.log('updateBarcodeVisibility called with rowCount:', rowCount);
+    
+    // 第二行存在则显示barcode2（左右成对）
+    if (rowCount >= 2) {
+        console.log('Showing barcode2 boxes');
+        barcode2LeftBox.style.display = 'flex';
+        barcode2RightBox.style.display = 'flex';
+    } else {
+        console.log('Hiding barcode2 boxes');
+        barcode2LeftBox.style.display = 'none';
+        barcode2RightBox.style.display = 'none';
+    }
+    
+    // 第三行存在则显示barcode3（左右成对）
+    if (rowCount >= 3) {
+        console.log('Showing barcode3 boxes');
+        barcode3LeftBox.style.display = 'flex';
+        barcode3RightBox.style.display = 'flex';
+    } else {
+        console.log('Hiding barcode3 boxes');
+        barcode3LeftBox.style.display = 'none';
+        barcode3RightBox.style.display = 'none';
+    }
+}
+
+// 从序列生成Barcode标识
+function generateBarcodeFromSequence(sequence) {
+    if (!sequence || sequence.length === 0) {
+        return 'BC';
+    }
+    
+    // 取序列的前3个字符作为barcode标识
+    const prefix = sequence.substring(0, 3).toUpperCase();
+    
+    // 根据序列长度生成数字后缀
+    const lengthSuffix = sequence.length.toString().padStart(2, '0');
+    
+    return `${prefix}${lengthSuffix}`;
+}
+
+// 打开选项弹窗
+function openOptionsModal(button) {
+    const row = button.closest('tr');
+    const rowIndex = Array.from(tableBody.children).indexOf(row);
+    
+    // 这里可以添加特定行的选项逻辑
+    console.log(`打开第 ${rowIndex + 1} 行的选项弹窗`);
+    
+    optionsModal.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+}
+
+// 关闭选项弹窗
+function closeOptionsModal() {
+    optionsModal.style.display = 'none';
+    document.body.style.overflow = 'auto';
+}
+
+// 点击弹窗外部关闭
+window.addEventListener('click', function(event) {
+    if (event.target === optionsModal) {
+        closeOptionsModal();
+    }
+    if (event.target === document.getElementById('globalConfigModal')) {
+        closeGlobalConfigModal();
+    }
+});
+
+// 键盘事件处理
+document.addEventListener('keydown', function(event) {
+    // ESC 键关闭弹窗
+    if (event.key === 'Escape') {
+        if (optionsModal.style.display === 'block') {
+            closeOptionsModal();
+        }
+        if (document.getElementById('globalConfigModal').style.display === 'block') {
+            closeGlobalConfigModal();
+        }
+    }
+    
+    // Ctrl+Enter 刷新示意图
+    if (event.ctrlKey && event.key === 'Enter') {
+        refreshDiagram();
+    }
+});
+
+// 输入验证
+function validateInput(input) {
+    const value = input.value.trim();
+    const type = input.dataset.type;
+    
+    // 序列输入验证（只允许ATCG字母）
+    if (type.includes('seq') && value) {
+        const lines = value.split('\n').filter(line => line.trim());
+        let allValid = true;
+        
+        for (let line of lines) {
+            const validChars = /^[ATCG]*$/i;
+            if (!validChars.test(line.trim())) {
+                allValid = false;
+                break;
+            }
+        }
+        
+        if (!allValid) {
+            input.style.borderColor = '#ef4444';
+            input.title = '序列只能包含 A, T, C, G 字母，每行一个序列';
+            return false;
+        } else {
+            input.style.borderColor = '#e2e8f0';
+            input.title = '';
+        }
+    }
+    
+    // 标签输入验证（不允许特殊字符）
+    if (type.includes('tag') && value) {
+        const lines = value.split('\n').filter(line => line.trim());
+        let allValid = true;
+        
+        for (let line of lines) {
+            const validChars = /^[a-zA-Z0-9_-]*$/;
+            if (!validChars.test(line.trim())) {
+                allValid = false;
+                break;
+            }
+        }
+        
+        if (!allValid) {
+            input.style.borderColor = '#ef4444';
+            input.title = '标签只能包含字母、数字、下划线和连字符，每行一个标签';
+            return false;
+        } else {
+            input.style.borderColor = '#e2e8f0';
+            input.title = '';
+        }
+    }
+    
+    // 执行行数一致性校验
+    validateRowConsistency(input);
+    
+    return true;
+}
+
+// 校验行数一致性
+function validateRowConsistency(input) {
+    const row = input.closest('tr');
+    const inputs = row.querySelectorAll('textarea');
+    
+    // 获取5'序列和5'标签的行数
+    const seq5Input = row.querySelector('textarea[data-type="5seq"]');
+    const tag5Input = row.querySelector('textarea[data-type="5tag"]');
+    const seq3Input = row.querySelector('textarea[data-type="3seq"]');
+    const tag3Input = row.querySelector('textarea[data-type="3tag"]');
+    
+    const seq5Lines = seq5Input.value.split('\n').filter(line => line.trim()).length;
+    const tag5Lines = tag5Input.value.split('\n').filter(line => line.trim()).length;
+    const seq3Lines = seq3Input.value.split('\n').filter(line => line.trim()).length;
+    const tag3Lines = tag3Input.value.split('\n').filter(line => line.trim()).length;
+    
+    // 校验5'序列和5'标签行数一致
+    if (seq5Lines !== tag5Lines && (seq5Lines > 0 || tag5Lines > 0)) {
+        seq5Input.style.borderColor = '#f59e0b';
+        tag5Input.style.borderColor = '#f59e0b';
+        seq5Input.title = `5'序列和5'标签行数不一致（序列: ${seq5Lines}行，标签: ${tag5Lines}行）`;
+        tag5Input.title = `5'序列和5'标签行数不一致（序列: ${seq5Lines}行，标签: ${tag5Lines}行）`;
+    } else {
+        // 如果之前没有其他错误，恢复默认样式
+        if (seq5Input.style.borderColor !== '#ef4444') {
+            seq5Input.style.borderColor = '#e2e8f0';
+            seq5Input.title = '';
+        }
+        if (tag5Input.style.borderColor !== '#ef4444') {
+            tag5Input.style.borderColor = '#e2e8f0';
+            tag5Input.title = '';
+        }
+    }
+    
+    // 校验3'序列和3'标签行数一致
+    if (seq3Lines !== tag3Lines && (seq3Lines > 0 || tag3Lines > 0)) {
+        seq3Input.style.borderColor = '#f59e0b';
+        tag3Input.style.borderColor = '#f59e0b';
+        seq3Input.title = `3'序列和3'标签行数不一致（序列: ${seq3Lines}行，标签: ${tag3Lines}行）`;
+        tag3Input.title = `3'序列和3'标签行数不一致（序列: ${seq3Lines}行，标签: ${tag3Lines}行）`;
+    } else {
+        // 如果之前没有其他错误，恢复默认样式
+        if (seq3Input.style.borderColor !== '#ef4444') {
+            seq3Input.style.borderColor = '#e2e8f0';
+            seq3Input.title = '';
+        }
+        if (tag3Input.style.borderColor !== '#ef4444') {
+            tag3Input.style.borderColor = '#e2e8f0';
+            tag3Input.title = '';
+        }
+    }
+}
+
+// 添加输入验证事件监听器
+tableBody.addEventListener('input', function(e) {
+    if (e.target.classList.contains('seq-input') || e.target.classList.contains('tag-input')) {
+        validateInput(e.target);
+    }
+});
+
+// 导出配置数据（可选功能）
+function exportConfig() {
+    const configData = collectConfigData();
+    const exportData = {
+        timestamp: new Date().toISOString(),
+        config: configData,
+        totalRows: configData.length
+    };
+    
+    const dataStr = JSON.stringify(exportData, null, 2);
+    const dataBlob = new Blob([dataStr], {type: 'application/json'});
+    
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(dataBlob);
+    link.download = `sequence-config-${new Date().toISOString().split('T')[0]}.json`;
+    link.click();
+}
+
+// 导入配置数据（可选功能）
+function importConfig(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const data = JSON.parse(e.target.result);
+            if (data.config && Array.isArray(data.config)) {
+                // 清空现有行
+                tableBody.innerHTML = '';
+                rowCount = 0;
+                
+                // 添加导入的行
+                data.config.forEach((config, index) => {
+                    if (index < maxRows) {
+                        const row = createConfigRow();
+                        const inputs = row.querySelectorAll('textarea');
+                        
+                        inputs.forEach(input => {
+                            const type = input.dataset.type;
+                            if (config[type] && Array.isArray(config[type])) {
+                                input.value = config[type].join('\n');
+                            } else if (config[type]) {
+                                input.value = config[type];
+                            }
+                        });
+                        
+                        tableBody.appendChild(row);
+                        rowCount++;
+                    }
+                });
+                
+                updateAddButtonState();
+                refreshDiagram();
+                alert('配置导入成功！');
+            }
+        } catch (error) {
+            alert('配置文件格式错误！');
+            console.error('导入错误:', error);
+        }
+    };
+    reader.readAsText(file);
+}
+
+// 全局配置弹窗函数
+function openGlobalConfigModal() {
+    const modal = document.getElementById('globalConfigModal');
+    modal.style.display = 'block';
+    // 加载当前配置
+    loadGlobalConfig();
+}
+
+function closeGlobalConfigModal() {
+    const modal = document.getElementById('globalConfigModal');
+    modal.style.display = 'none';
+    // 保存配置
+    saveGlobalConfig();
+}
+
+// 全局配置数据管理
+let globalConfig = {
+    threads: 20,
+    minLength: 100,
+    fusion: '',
+    fusionErrrate: 0.2,
+    windowSize: '400,400',
+    writeType: 'type',
+    pos: false
+};
+
+// 加载全局配置
+function loadGlobalConfig() {
+    const config = getGlobalConfig();
+    document.getElementById('threads').value = config.threads;
+    document.getElementById('minLength').value = config.minLength;
+    document.getElementById('fusion').value = config.fusion;
+    document.getElementById('fusionErrrate').value = config.fusionErrrate;
+    document.getElementById('windowSize').value = config.windowSize;
+    document.getElementById('writeType').value = config.writeType;
+    document.getElementById('pos').checked = config.pos;
+}
+
+// 保存全局配置
+function saveGlobalConfig() {
+    globalConfig = {
+        threads: parseInt(document.getElementById('threads').value) || 20,
+        minLength: parseInt(document.getElementById('minLength').value) || 100,
+        fusion: document.getElementById('fusion').value.trim(),
+        fusionErrrate: parseFloat(document.getElementById('fusionErrrate').value) || 0.2,
+        windowSize: document.getElementById('windowSize').value.trim() || '400,400',
+        writeType: document.getElementById('writeType').value,
+        pos: document.getElementById('pos').checked
+    };
+    
+    // 保存到localStorage
+    localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
+    
+    console.log('全局配置已保存:', globalConfig);
+}
+
+// 获取全局配置
+function getGlobalConfig() {
+    const saved = localStorage.getItem('jasperGlobalConfig');
+    if (saved) {
+        try {
+            return JSON.parse(saved);
+        } catch (e) {
+            console.error('解析全局配置失败:', e);
+        }
+    }
+    return globalConfig;
+}
+
+// 重置全局配置
+function resetGlobalConfig() {
+    globalConfig = {
+        threads: 20,
+        minLength: 100,
+        fusion: '',
+        fusionErrrate: 0.2,
+        windowSize: '400,400',
+        writeType: 'type',
+        pos: false
+    };
+    loadGlobalConfig();
+}
+
+// 获取当前全局配置（供其他函数使用）
+function getCurrentGlobalConfig() {
+    return getGlobalConfig();
+}

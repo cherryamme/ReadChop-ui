@@ -1,0 +1,625 @@
+/* 基础样式重置 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    background-color: #f8fafc;
+    color: #334155;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Reads结构示意图区域 */
+.sequence-diagram {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    min-height: 200px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+}
+
+/* Reads结构框 */
+.reads-structure-box {
+    width: 80%;
+    height: 40px;
+    background: #e2e8f0;
+    border: 0px solid #94a3b8;
+    border-radius: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.reads-label {
+    color: #475569;
+    font-size: 18px;
+    font-weight: 600;
+    text-align: center;
+}
+
+/* Barcode框样式 */
+.barcode-box {
+    width: 15%;
+    height: 40px;
+    background: #10b981;
+    border: 0px solid #059669;
+    border-radius: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    transition: all 0.2s ease;
+}
+
+.barcode-box:hover {
+    background: #059669;
+}
+
+.barcode-label {
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* 左侧Barcode框特殊样式 */
+.left-barcode {
+    order: 1;
+}
+
+/* 左侧Barcode2框样式（红色） */
+.barcode2-left {
+    order: 2;
+    width: 15%;
+    background: #dc2626;
+}
+
+/* 左侧Barcode3框样式（蓝色） */
+.barcode3-left {
+    order: 3;
+    width: 15%;
+    background: #2563eb;
+}
+
+/* Reads结构框居中 */
+.reads-structure-box {
+    order: 4;
+}
+
+/* 右侧Barcode3框样式（蓝色） */
+.barcode3-right {
+    order: 5;
+    width: 15%;
+    background: #2563eb;
+}
+
+/* 右侧Barcode2框样式（红色） */
+.barcode2-right {
+    order: 6;
+    width: 15%;
+    background: #dc2626;
+}
+
+/* 右侧Barcode框特殊样式 */
+.right-barcode {
+    order: 7;
+}
+
+/* 页面主标题 */
+.page-title {
+    text-align: center;
+    color: #1e293b;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Reads示意图标题 */
+.diagram-title {
+    position: absolute;
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+    top: 15%;
+    left: 11%;
+    padding: 8px 10px;
+    z-index: 10;
+}
+
+/* 配置区域 */
+.config-section {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    margin-top: 2rem;
+}
+
+/* 配置头部 */
+.config-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.config-title {
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* 全局配置按钮 */
+.global-config-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.global-config-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.settings-icon {
+    font-size: 18px;
+}
+
+/* 配置表格区域 */
+.config-table {
+    margin-bottom: 20px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 20px;
+}
+
+th {
+    background: #f1f5f9;
+    padding: 16px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #475569;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+td {
+    padding: 12px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* Barcode标签列样式 */
+.barcode-label-cell {
+    background: #f8fafc;
+    font-weight: 600;
+    text-align: center;
+    min-width: 100px;
+}
+
+.barcode-text {
+    color: #475569;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 12px;
+    background: #e2e8f0;
+    border-radius: 6px;
+    display: inline-block;
+}
+
+/* 说明文档样式 */
+.documentation {
+    margin-top: 30px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border-left: 4px solid #3b82f6;
+}
+
+.documentation h3 {
+    color: #1e293b;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0 0 15px 0;
+}
+
+.doc-content {
+    color: #475569;
+    line-height: 1.6;
+}
+
+.doc-content p {
+    margin: 10px 0;
+}
+
+.doc-content ul {
+    margin: 10px 0;
+    padding-left: 20px;
+}
+
+.doc-content li {
+    margin: 5px 0;
+}
+
+.config-row {
+    transition: background-color 0.2s ease;
+}
+
+.config-row:hover {
+    background-color: #f8fafc;
+}
+
+/* 输入框样式 */
+.seq-input, .tag-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    background: white;
+    resize: vertical;
+    min-height: 60px;
+    font-family: 'Courier New', monospace;
+    line-height: 1.4;
+}
+
+.seq-input:focus, .tag-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.seq-input::placeholder, .tag-input::placeholder {
+    color: #94a3b8;
+    white-space: pre-line;
+}
+
+/* 按钮样式 */
+.options-btn, .delete-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.options-btn {
+    color: #64748b;
+}
+
+.options-btn:hover {
+    background: #f1f5f9;
+    color: #3b82f6;
+}
+
+.delete-btn {
+    color: #ef4444;
+}
+
+.delete-btn:hover {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.gear-icon, .trash-icon {
+    font-size: 16px;
+}
+
+/* 添加行按钮 */
+.add-row-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    background: #10b981;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 24px;
+    transition: all 0.2s ease;
+    margin: 0 auto;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
+
+.add-row-btn:hover {
+    background: #059669;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 8px -1px rgba(0, 0, 0, 0.15);
+}
+
+.plus-icon {
+    font-weight: bold;
+}
+
+/* 弹窗样式 */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 0;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: #1e293b;
+    font-size: 18px;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #64748b;
+    padding: 0;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.close-btn:hover {
+    background: #f1f5f9;
+    color: #374151;
+}
+
+.modal-body {
+    padding: 24px;
+    color: #64748b;
+}
+
+/* 全局配置网格布局 */
+.global-config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    max-width: 600px;
+}
+
+.config-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.config-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    color: #374151;
+    font-size: 14px;
+}
+
+.help-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    background: #e5e7eb;
+    color: #6b7280;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: help;
+    transition: all 0.2s ease;
+}
+
+.help-icon:hover {
+    background: #3b82f6;
+    color: white;
+}
+
+.config-input, .config-textarea, .config-select {
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.config-input:focus, .config-textarea:focus, .config-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.config-input::placeholder, .config-textarea::placeholder {
+    color: #9ca3af;
+    font-style: italic;
+}
+
+.config-textarea {
+    resize: vertical;
+    min-height: 60px;
+    font-family: 'Courier New', monospace;
+    line-height: 1.4;
+}
+
+.config-select {
+    cursor: pointer;
+}
+
+.config-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #3b82f6;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+    .global-config-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+    
+    .config-item {
+        gap: 6px;
+    }
+    
+    .config-label {
+        font-size: 13px;
+    }
+    
+    .config-input, .config-textarea, .config-select {
+        font-size: 13px;
+        padding: 6px 10px;
+    }
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .container {
+        padding: 15px;
+    }
+    
+    .sequence-diagram {
+        padding: 15px;
+        min-height: 150px;
+        gap: 5px;
+    }
+    
+    .barcode-box {
+        width: 12%;
+        height: 35px;
+    }
+    
+    .barcode-label {
+        font-size: 12px;
+    }
+    
+    .reads-structure-box {
+        width: 76%;
+        height: 35px;
+    }
+    
+    .reads-label {
+        font-size: 16px;
+    }
+    
+    table {
+        font-size: 14px;
+    }
+    
+    th, td {
+        padding: 8px 6px;
+    }
+    
+    .seq-input, .tag-input {
+        font-size: 13px;
+        padding: 8px 10px;
+    }
+}
+
+/* 动画效果 */
+.config-row {
+    animation: fadeInUp 0.3s ease;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 禁用状态 */
+.add-row-btn:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.add-row-btn:disabled:hover {
+    background: #94a3b8;
+    transform: none;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+}
