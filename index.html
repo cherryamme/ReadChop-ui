@@ -1,21 +1,30 @@
+
 <!DOCTYPE html>
 <html lang="zh-CN">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jasper 拆分配置工具</title>
+    <title>readchop 拆分配置工具</title>
     <link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
     <div class="container">
+        <!-- 语言切换按钮 -->
+        <div class="language-toggle">
+            <button id="languageToggle" class="language-btn" onclick="toggleLanguage()">
+                <span class="language-icon">🌐</span>
+                <span class="language-text">EN</span>
+            </button>
+        </div>
+        
         <!-- 页面标题 -->
-        <h1 class="page-title">Jasper 拆分配置工具</h1>
+        <h1 class="page-title" data-zh="ReadChop 拆分配置工具" data-en="ReadChop Configuration Tool">ReadChop 拆分配置工具</h1>
 
         <!-- 序列结构示意图 -->
         <div class="sequence-diagram">
-            <div class="diagram-title">序列结构示意图</div>
+            <div class="diagram-title" data-zh="序列结构示意图" data-en="Sequence Structure Diagram">序列结构示意图</div>
 
             <!-- 剪刀位置 -->
             <div class="scissors scissors-1" style="display: none;">✂️</div>
@@ -53,24 +62,43 @@
             <div class="barcode-box right-barcode">
                 <div class="barcode-label">Barcode1</div>
             </div>
+            
+            <!-- 窗口大小标注线 -->
+            <div class="window-lines">
+                <!-- 左侧窗口线 -->
+                <div class="window-line left-window-line">
+                    <div class="window-line-bar"></div>
+                    <div class="window-line-label">
+                        <span class="window-size-text" id="leftWindowSize">400bp</span>
+                    </div>
+                </div>
+                
+                <!-- 右侧窗口线 -->
+                <div class="window-line right-window-line">
+                    <div class="window-line-bar"></div>
+                    <div class="window-line-label">
+                        <span class="window-size-text" id="rightWindowSize">400bp</span>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- 配置区域 -->
         <div class="config-section">
             <div class="config-header">
-                <h2 class="config-title">拆分参数配置</h2>
+                <h2 class="config-title" data-zh="拆分参数配置" data-en="Configuration Parameters">拆分参数配置</h2>
                 <div class="config-buttons">
                     <button class="global-config-btn" onclick="openGlobalConfigModal()">
                         <span class="settings-icon">⚙</span>
-                        全局配置
+                        <span data-zh="全局配置" data-en="Global Config">全局配置</span>
                     </button>
                     <button class="show-code-btn" onclick="openCodeModal()">
                         <span class="code-icon">⧉</span>
-                        显示代码
+                        <span data-zh="显示代码" data-en="Show Code">显示代码</span>
                     </button>
                     <button class="download-config-btn" onclick="downloadConfig()">
                         <span class="download-icon">⬇</span>
-                        配置下载
+                        <span data-zh="配置下载" data-en="Download Config">配置下载</span>
                     </button>
                 </div>
             </div>
@@ -79,13 +107,13 @@
                 <table id="configTable">
                     <thead>
                         <tr>
-                            <th>Barcode</th>
-                            <th>5'序列</th>
-                            <th>5'标签</th>
-                            <th>3'序列</th>
-                            <th>3'标签</th>
-                            <th>选项</th>
-                            <th>操作</th>
+                            <th data-zh="Barcode" data-en="Barcode">Barcode</th>
+                            <th data-zh="5'序列" data-en="5' Sequence">5'序列</th>
+                            <th data-zh="5'标签" data-en="5' Tag">5'标签</th>
+                            <th data-zh="3'序列" data-en="3' Sequence">3'序列</th>
+                            <th data-zh="3'标签" data-en="3' Tag">3'标签</th>
+                            <th data-zh="选项" data-en="Options">选项</th>
+                            <th data-zh="操作" data-en="Actions">操作</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -103,10 +131,10 @@
                                 <textarea class="tag-input" data-type="5tag" rows="3">CB01&#10;CB02&#10;CB03</textarea>
                             </td>
                             <td>
-                                <textarea class="seq-input" data-type="3seq" rows="3">CCTTAATCATCGGCCTTGTGGTCTT&#10;CGCGTCTCTCGATAATTGTCCTTGG&#10;CCAGGTTCGGTTAGCAATCAATACA</textarea>
+                                <textarea class="seq-input" data-type="3seq" rows="3">AAGACCACAAGGCCGATGATTAAGG&#10;CCAAGGACAATTATCGAGAGACGCG&#10;TGTATTGATTGCTAACCGAACCTGG</textarea>
                             </td>
                             <td>
-                                <textarea class="tag-input" data-type="3tag" rows="3">Rev-CB01&#10;Rev-CB02&#10;Rev-CB03</textarea>
+                                <textarea class="tag-input" data-type="3tag" rows="3">CB01&#10;CB02&#10;CB03</textarea>
                             </td>
                             <td>
                                 <button class="options-btn" onclick="openOptionsModal(this)">
@@ -129,23 +157,44 @@
 
         <!-- 使用说明 -->
         <div class="documentation">
-            <h2>使用说明</h2>
+            <h2 data-zh="使用说明" data-en="User Guide">使用说明</h2>
             <div class="doc-content">
-                <p><strong>配置说明：</strong></p>
-                <ul>
-                    <li>5'序列：输入5'端的DNA序列，每行一个序列</li>
-                    <li>5'标签：输入5'端的标签名称，每行一个标签</li>
-                    <li>3'序列：输入3'端的DNA序列，每行一个序列</li>
-                    <li>3'标签：输入3'端的标签名称，每行一个标签</li>
-                    <li>行数要求：5'序列和5'标签行数必须一致，3'序列和3'标签行数必须一致</li>
-                    <li>选项：点击齿轮图标进行高级配置</li>
-                </ul>
-                <p><strong>操作说明：</strong></p>
-                <ul>
-                    <li>点击"+"按钮添加新的配置行</li>
-                    <li>点击"✕"按钮删除对应配置行</li>
-                    <li>点击"全局配置"按钮进行全局参数设置</li>
-                </ul>
+                <div class="important-notice">
+                    <h3 data-zh="⚠️ 重要提示" data-en="⚠️ Important Notice">⚠️ 重要提示</h3>
+                    <p data-zh="本工具仅协助生成运行代码和配置文件，不执行实际运行。请将生成的配置文件拷贝至您的项目目录，复制运行代码以执行分析。" data-en="This tool only helps generate run code and configuration files, it does not perform actual execution. Please copy the generated configuration file to your project directory and copy the run code to execute the analysis.">本工具仅协助生成运行代码和配置文件，不执行实际运行。请将生成的配置文件拷贝至您的项目目录，复制运行代码以执行分析。</p>
+                </div>
+                
+                <div class="usage-flow">
+                    <h3 data-zh="📋 使用流程" data-en="📋 Usage Flow">📋 使用流程</h3>
+                    <ol>
+                        <li data-zh="设置全局参数配置（点击"全局配置"按钮）" data-en="Set global parameter configuration (click 'Global Config' button)">设置全局参数配置（点击"全局配置"按钮）</li>
+                        <li data-zh="添加前后匹配的pattern序列（在表格中配置5'和3'序列及标签）" data-en="Add front and back matching pattern sequences (configure 5' and 3' sequences and tags in the table)">添加前后匹配的pattern序列（在表格中配置5'和3'序列及标签）</li>
+                        <li data-zh="添加pattern序列识别的参数设置（点击齿轮图标进行高级配置）" data-en="Add pattern sequence recognition parameter settings (click gear icon for advanced configuration)">添加pattern序列识别的参数设置（点击齿轮图标进行高级配置）</li>
+                        <li data-zh="生成并下载配置文件，复制运行代码" data-en="Generate and download configuration file, copy run code">生成并下载配置文件，复制运行代码</li>
+                    </ol>
+                </div>
+
+                <div class="config-guide">
+                    <h3 data-zh="⚙️ 配置说明" data-en="⚙️ Configuration Guide">⚙️ 配置说明</h3>
+                    <!-- 测试新的高亮样式 -->
+                    <ul>
+                        <li data-zh="5'序列：输入5'端的DNA序列，每行一个序列" data-en="5' Sequence: Enter 5' end DNA sequences, one per line"><span class="label-highlight">5'序列：</span>输入5'端的DNA序列，每行一个序列</li>
+                        <li data-zh="5'标签：输入5'端的标签名称，每行一个标签" data-en="5' Tag: Enter 5' end tag names, one per line"><span class="label-highlight">5'标签：</span>输入5'端的标签名称，每行一个标签</li>
+                        <li data-zh="3'序列：输入3'端的DNA序列，每行一个序列" data-en="3' Sequence: Enter 3' end DNA sequences, one per line"><span class="label-highlight">3'序列：</span>输入3'端的DNA序列，每行一个序列</li>
+                        <li data-zh="3'标签：输入3'端的标签名称，每行一个标签" data-en="3' Tag: Enter 3' end tag names, one per line"><span class="label-highlight">3'标签：</span>输入3'端的标签名称，每行一个标签</li>
+                        <li data-zh="行数要求：5'序列和5'标签行数必须一致，3'序列和3'标签行数必须一致" data-en="Row Requirements: 5' sequences and tags must have same count, 3' sequences and tags must have same count"><span class="requirement-highlight">行数要求：</span>5'序列和5'标签行数必须一致，3'序列和3'标签行数必须一致</li>
+                    </ul>
+                </div>
+
+                <div class="operation-guide">
+                    <h3 data-zh="🔧 操作说明" data-en="🔧 Operation Guide">🔧 操作说明</h3>
+                    <ul>
+                        <li data-zh="添加配置：点击"+"按钮添加新的配置行" data-en="Add Configuration: Click '+' button to add new configuration row"><span class="action-highlight">添加配置：</span>点击"+"按钮添加新的配置行</li>
+                        <li data-zh="删除配置：点击"✕"按钮删除对应配置行" data-en="Delete Configuration: Click '✕' button to delete corresponding configuration row"><span class="action-highlight">删除配置：</span>点击"✕"按钮删除对应配置行</li>
+                        <li data-zh="全局设置：点击"全局配置"按钮进行全局参数设置" data-en="Global Settings: Click 'Global Config' button for global parameter settings"><span class="action-highlight">全局设置：</span>点击"全局配置"按钮进行全局参数设置</li>
+                        <li data-zh="高级配置：点击齿轮图标进行pattern识别参数设置" data-en="Advanced Configuration: Click gear icon for pattern recognition parameter settings"><span class="action-highlight">高级配置：</span>点击齿轮图标进行pattern识别参数设置</li>
+                    </ul>
+                </div>
             </div>
         </div>
     </div>
@@ -154,14 +203,14 @@
     <div class="modal" id="optionsModal">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>选项设置</h3>
+                <h3 data-zh="选项设置" data-en="Options Settings">选项设置</h3>
                 <button class="close-btn" onclick="closeOptionsModal()">&times;</button>
             </div>
             <div class="modal-body">
                 <div class="options-config-grid">
                     <div class="options-config-item">
                         <label class="options-config-label">
-                            5'端错误率
+                            <span data-zh="5'端错误率" data-en="5' End Error Rate">5'端错误率</span>
                             <span class="help-icon" title="5'端模式错误率">?</span>
                         </label>
                         <input type="number" class="options-config-input" id="patternErrate5" value="0.2"
@@ -169,7 +218,7 @@
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
-                            3'端错误率
+                            <span data-zh="3'端错误率" data-en="3' End Error Rate">3'端错误率</span>
                             <span class="help-icon" title="3'端模式错误率">?</span>
                         </label>
                         <input type="number" class="options-config-input" id="patternErrate3" value="0.2"
@@ -177,7 +226,7 @@
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
-                            match
+                            <span data-zh="match" data-en="match">match</span>
                             <span class="help-icon" title="Pattern match type for splitting">?</span>
                         </label>
                         <select class="options-config-select" id="match">
@@ -189,7 +238,7 @@
                 <div class="config-footer">
                     <button class="reset-config-btn" onclick="resetOptionsConfig()">
                         <span class="reset-icon">↺</span>
-                        重置配置
+                        <span data-zh="重置配置" data-en="Reset Config">重置配置</span>
                     </button>
                 </div>
             </div>
@@ -200,7 +249,7 @@
     <div class="modal" id="globalConfigModal">
         <div class="modal-content global-config-modal">
             <div class="modal-header">
-                <h3>全局配置</h3>
+                <h3 data-zh="全局配置" data-en="Global Configuration">全局配置</h3>
                 <button class="close-btn" onclick="closeGlobalConfigModal()">&times;</button>
             </div>
             <div class="modal-body">
@@ -333,7 +382,7 @@
     <div class="modal" id="codeModal">
         <div class="modal-content code-modal">
             <div class="modal-header">
-                <h3>运行代码</h3>
+                <h3 data-zh="运行代码" data-en="Generated Code">运行代码</h3>
                 <button class="close-btn" onclick="closeCodeModal()">&times;</button>
             </div>
             <div class="modal-body">
@@ -343,16 +392,16 @@
                 <div class="code-footer">
                     <button class="download-config-btn" onclick="downloadConfig()">
                         <span class="download-icon">⬇</span>
-                        配置下载
+                        <span data-zh="配置下载" data-en="Download Config">配置下载</span>
                     </button>
                     <button class="copy-code-btn" onclick="copyCode()">
                         <span class="copy-icon">⎘</span>
-                        复制代码
+                        <span data-zh="复制代码" data-en="Copy Code">复制代码</span>
                     </button>
                 </div>
                 <div class="code-description">
                     <div class="description-section">
-                        <h3>用户配置参数</h3>
+                        <h3 data-zh="用户配置参数" data-en="User Configuration Parameters">用户配置参数</h3>
                         <div id="configDescription" class="description-content"></div>
                     </div>
                 </div>
@@ -364,19 +413,19 @@
     <div id="resetSuccessToast" class="reset-success-toast">
         <div class="toast-content">
             <span class="toast-icon">✓</span>
-            <span class="toast-message">配置重置成功！</span>
+            <span class="toast-message" data-zh="配置重置成功！" data-en="Configuration reset successfully!">配置重置成功！</span>
         </div>
     </div>
     <div id="deleteWarningToast" class="delete-warning-toast">
         <div class="toast-content">
             <span class="toast-icon">⚠</span>
-            <span class="toast-message">至少需要保留一行配置！</span>
+            <span class="toast-message" data-zh="至少需要保留一行配置！" data-en="At least one configuration row is required!">至少需要保留一行配置！</span>
         </div>
     </div>
     <div id="copySuccessToast" class="copy-success-toast">
         <div class="toast-content">
             <span class="toast-icon">✓</span>
-            <span class="toast-message">代码已复制到剪贴板！</span>
+            <span class="toast-message" data-zh="代码已复制到剪贴板！" data-en="Code copied to clipboard!">代码已复制到剪贴板！</span>
         </div>
     </div>
 
@@ -393,6 +442,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 
     <script src="script.js"></script>
+    <script src="language-toggle.js"></script>
 </body>
 
 </html>

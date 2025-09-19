@@ -1,6 +1,6 @@
 
 /**
- * Jasper 拆分配置工具
+ * readchop 拆分配置工具
  * 
  * 功能特性：
  * - 可视化序列结构示意图
@@ -16,6 +16,9 @@
 // 全局变量
 let rowCount = 1;
 const maxRows = 3;
+
+// 语言切换相关变量
+let currentLanguage = 'zh'; // 默认中文
 
 // DOM 元素缓存
 const tableBody = document.getElementById('tableBody');
@@ -48,6 +51,10 @@ document.addEventListener('DOMContentLoaded', function() {
     initializeOptionsConfigs();
     // 初始化按钮修改状态指示器
     updateButtonModificationIndicators();
+    // 初始化窗口大小标注
+    updateWindowSizeLabels();
+    // 初始化语言切换
+    initializeLanguageToggle();
 });
 
 /**
@@ -219,7 +226,7 @@ function reindexOptionsConfigs() {
     optionsConfigs = newOptionsConfigs;
     
     // 保存到localStorage
-    localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
+    localStorage.setItem('readchopOptionsConfigs', JSON.stringify(optionsConfigs));
     
     // console.log('已重新整理optionsConfigs索引:', optionsConfigs);
 }
@@ -254,6 +261,7 @@ function refreshDiagram() {
     const configData = collectConfigData();
     updateSequenceDisplay(configData);
     updateScissorsDisplay(configData);
+    updateWindowSizeLabels();
 }
 
 // 收集配置数据
@@ -287,6 +295,29 @@ function updateSequenceDisplay(configData) {
     
     // console.log('当前配置:', {
     //     totalRows: configData.length
+    // });
+}
+
+// 更新窗口大小标注
+function updateWindowSizeLabels() {
+    const globalConfig = getCurrentGlobalConfig();
+    const leftWindowSize = globalConfig.windowsLeft || 400;
+    const rightWindowSize = globalConfig.windowsRight || 400;
+    
+    const leftWindowElement = document.getElementById('leftWindowSize');
+    const rightWindowElement = document.getElementById('rightWindowSize');
+    
+    if (leftWindowElement) {
+        leftWindowElement.textContent = `${leftWindowSize}bp`;
+    }
+    
+    if (rightWindowElement) {
+        rightWindowElement.textContent = `${rightWindowSize}bp`;
+    }
+    
+    // console.log('窗口大小标注已更新:', {
+    //     leftWindowSize,
+    //     rightWindowSize
     // });
 }
 
@@ -508,7 +539,7 @@ function saveOptionsConfig(rowIndex) {
         };
         
         // 保存到localStorage
-        localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
+        localStorage.setItem('readchopOptionsConfigs', JSON.stringify(optionsConfigs));
         
         // console.log(`已保存第 ${rowIndex + 1} 行的选项配置:`, optionsConfigs[rowIndex]);
         return true;
@@ -595,7 +626,7 @@ function getOptionsConfig(rowIndex) {
 
 // 初始化选项配置
 function initializeOptionsConfigs() {
-    const saved = localStorage.getItem('jasperOptionsConfigs');
+    const saved = localStorage.getItem('readchopOptionsConfigs');
     if (saved) {
         try {
             optionsConfigs = JSON.parse(saved);
@@ -1162,14 +1193,14 @@ function saveGlobalConfig() {
     };
     
     // 保存到localStorage
-    localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
+    localStorage.setItem('readchopGlobalConfig', JSON.stringify(globalConfig));
     
     // console.log('全局配置已保存:', globalConfig);
 }
 
 // 获取全局配置
 function getGlobalConfig() {
-    const saved = localStorage.getItem('jasperGlobalConfig');
+    const saved = localStorage.getItem('readchopGlobalConfig');
     if (saved) {
         try {
             return JSON.parse(saved);
@@ -1222,7 +1253,7 @@ function resetGlobalConfig() {
     updateInputStyle('num', defaultConfig.num);
     
     // 保存到localStorage
-    localStorage.setItem('jasperGlobalConfig', JSON.stringify(globalConfig));
+    localStorage.setItem('readchopGlobalConfig', JSON.stringify(globalConfig));
     
     // console.log('配置已重置为默认值');
     
@@ -1255,7 +1286,7 @@ function resetOptionsConfig() {
     updateOptionsInputStyle('match', defaultOptionsConfig.match);
     
     // 保存到localStorage
-    localStorage.setItem('jasperOptionsConfigs', JSON.stringify(optionsConfigs));
+    localStorage.setItem('readchopOptionsConfigs', JSON.stringify(optionsConfigs));
     
     // console.log(`第${currentRowIndex + 1}行的选项配置已重置为默认值`);
     
@@ -1383,6 +1414,13 @@ function handleGlobalConfigInput(event) {
         }, 100);
     }
     
+    // 如果窗口大小参数发生变化，更新窗口大小标注
+    if (elementId === 'windowsLeft' || elementId === 'windowsRight') {
+        setTimeout(() => {
+            updateWindowSizeLabels();
+        }, 100);
+    }
+    
 }
 
 // 获取当前全局配置（供其他函数使用）
@@ -1463,7 +1501,7 @@ function updateFusionPatternIfNeeded() {
 
 /**
  * 打开代码弹窗
- * 生成Jasper运行代码并显示
+ * 生成readchop运行代码并显示
  */
 function openCodeModal() {
     const modal = document.getElementById('codeModal');
@@ -1471,7 +1509,7 @@ function openCodeModal() {
     const configDescription = document.getElementById('configDescription');
     
     // 生成代码
-    const generatedCode = generateJasperCode();
+    const generatedCode = generatereadchopCode();
     
     // 更新代码内容并应用语法高亮
     const codeElement = codeDisplay.querySelector('code');
@@ -1498,11 +1536,11 @@ function closeCodeModal() {
 }
 
 /**
- * 生成Jasper运行代码
- * 根据当前配置生成完整的Jasper命令行
- * @returns {string} 生成的Jasper命令
+ * 生成readchop运行代码
+ * 根据当前配置生成完整的readchop命令行
+ * @returns {string} 生成的readchop命令
  */
-function generateJasperCode() {
+function generatereadchopCode() {
     const globalConfig = getCurrentGlobalConfig();
     const configData = collectConfigData();
     
@@ -1645,7 +1683,7 @@ function generateJasperCode() {
     }
     
     // 构建最终命令，每个参数换行显示
-    let commandLines = ['jasper'];
+    let commandLines = ['readchop'];
     
     // 添加修改过的参数
     if (params.length > 0) {
@@ -2016,7 +2054,7 @@ function createZipAndDownload(files) {
         // 创建下载链接
         const link = document.createElement('a');
         link.href = URL.createObjectURL(content);
-        link.download = `jasper-config-${new Date().toISOString().split('T')[0]}.zip`;
+        link.download = `readchop-config-${new Date().toISOString().split('T')[0]}.zip`;
         
         // 触发下载
         document.body.appendChild(link);
@@ -2071,27 +2109,25 @@ function handleArrowClick(button) {
     
     let hasContent = false;
     
-    // 处理5seq到3seq的反向互补填充
+    // 处理5seq到3seq的原样拷贝填充
     if (seq5Input && seq3Input) {
         const seq5Content = seq5Input.value.trim();
         if (seq5Content) {
-            const reverseComplement = getReverseComplement(seq5Content);
-            seq3Input.value = reverseComplement;
+            seq3Input.value = seq5Content;
             seq3Input.dispatchEvent(new Event('input', { bubbles: true }));
             hasContent = true;
-            // console.log(`已将第 ${rowIndex + 1} 行的5seq内容反向互补后填充到3seq`);
+            // console.log(`已将第 ${rowIndex + 1} 行的5seq内容原样拷贝到3seq`);
         }
     }
     
-    // 处理5tag到3tag的Rev-前缀填充
+    // 处理5tag到3tag的原样拷贝填充
     if (tag5Input && tag3Input) {
         const tag5Content = tag5Input.value.trim();
         if (tag5Content) {
-            const revTag = getRevTag(tag5Content);
-            tag3Input.value = revTag;
+            tag3Input.value = tag5Content;
             tag3Input.dispatchEvent(new Event('input', { bubbles: true }));
             hasContent = true;
-            // console.log(`已将第 ${rowIndex + 1} 行的5tag内容添加Rev-前缀后填充到3tag`);
+            // console.log(`已将第 ${rowIndex + 1} 行的5tag内容原样拷贝到3tag`);
         }
     }
     if (hasContent) {
@@ -2170,7 +2206,7 @@ function showArrowCopySuccessToast() {
     toast.innerHTML = `
         <div class="toast-content">
             <span class="toast-icon">✓</span>
-            <span class="toast-message">3'端反向互补填充完成！</span>
+            <span class="toast-message">3'端barcode拷贝完成！</span>
         </div>
     `;
     

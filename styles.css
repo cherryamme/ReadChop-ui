@@ -5,9 +5,87 @@
     box-sizing: border-box;
 }
 
+/* 新的高亮样式类 */
+.label-highlight {
+    background: linear-gradient(135deg, #166534, #15803d);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.9em;
+    display: inline-block;
+    margin-right: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.action-highlight {
+    background: linear-gradient(135deg, #7c3aed, #8b5cf6);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.9em;
+    display: inline-block;
+    margin-right: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.requirement-highlight {
+    background: linear-gradient(135deg, #dc2626, #ef4444);
+    color: white;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.9em;
+    display: inline-block;
+    margin-right: 4px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* 语言切换按钮样式 */
+.language-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.language-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 25px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.language-btn:hover {
+    background: rgba(255, 255, 255, 1);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.language-icon {
+    font-size: 16px;
+}
+
+.language-text {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); */
+    background: white;
     background-attachment: fixed;
     color: #334155;
     line-height: 1.6;
@@ -22,10 +100,11 @@ body::before {
     left: 0;
     width: 100%;
     height: 100%;
-    background: 
+    /* background: 
         radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
         radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
-        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%);
+        radial-gradient(circle at 40% 40%, rgba(120, 219, 255, 0.2) 0%, transparent 50%); */
+    background: white;
     pointer-events: none;
     z-index: -1;
 }
@@ -246,6 +325,63 @@ body::before {
     }
 }
 
+/* 窗口大小标注线样式 */
+.window-lines {
+    position: absolute;
+    bottom: 20px;
+    left: 0;
+    right: 0;
+    height: 40px;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.window-line {
+    position: absolute;
+    bottom: 0;
+    height: 40px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.left-window-line {
+    left: 0;
+    width: 30%;
+}
+
+.right-window-line {
+    right: 0;
+    width: 30%;
+}
+
+.window-line-bar {
+    width: 100%;
+    height: 3px;
+    background: #131314;
+    border-radius: 2px;
+    position: relative;
+}
+
+
+.window-line-label {
+    margin-top: 8px;
+    padding: 4px 8px;
+    background: white;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(107, 114, 128, 0.3);
+    border: 1px solid #303131;
+}
+
+.window-size-text {
+    color: #6b7280;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
 /* 配置修改状态动画效果 */
 @keyframes configPulse {
     0%, 100% {
@@ -307,7 +443,7 @@ body::before {
         #ff00ff 80%, 
         #ff0080 88%, 
         #ff0000 96%, 
-        #ffffff 100%);
+        #000000 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
@@ -726,7 +862,7 @@ td {
 
 /* 箭头按钮tooltip样式 */
 .arrow-button::before {
-    content: "5'seq反向互补填充3'seq，5'tag添加Rev-前缀填充3'tag";
+        content: "5'和3'端为相同的barcode，5'seq和5'tag原样拷贝到3'seq和3'tag";
     position: absolute;
     bottom: 120%;
     left: 50%;
@@ -791,11 +927,26 @@ td {
     background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), transparent);
 }
 
+.documentation h2 {
+    color: #1e293b;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 25px 0;
+    text-align: center;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
 .documentation h3 {
     color: #1e293b;
     font-size: 1.2rem;
     font-weight: 600;
     margin: 0 0 15px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .doc-content {
@@ -814,6 +965,210 @@ td {
 
 .doc-content li {
     margin: 5px 0;
+}
+
+.doc-content strong {
+    color: #1e293b;
+    font-weight: 700;
+}
+
+/* 重要提示样式 */
+.important-notice {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+}
+
+.important-notice::before {
+    content: '⚠️';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: #f59e0b;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+}
+
+.important-notice h3 {
+    color: #92400e;
+    margin: 0 0 12px 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.important-notice p {
+    color: #92400e;
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* 使用流程样式 */
+.usage-flow {
+    background: linear-gradient(135deg, #e0f2fe, #b3e5fc);
+    border: 2px solid #0ea5e9;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(14, 165, 233, 0.2);
+}
+
+.usage-flow::before {
+    content: '📋';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: #0ea5e9;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.3);
+}
+
+.usage-flow h3 {
+    color: #0c4a6e;
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.usage-flow ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.usage-flow li {
+    color: #0c4a6e;
+    margin: 8px 0;
+    font-weight: 500;
+    line-height: 1.5;
+    position: relative;
+}
+
+.usage-flow li::marker {
+    color: #0ea5e9;
+    font-weight: bold;
+}
+
+/* 配置说明样式 */
+.config-guide {
+    background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+    border: 2px solid #22c55e;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 25px;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(34, 197, 94, 0.2);
+}
+
+.config-guide::before {
+    content: '⚙️';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: #22c55e;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+}
+
+.config-guide h3 {
+    color: #15803d;
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.config-guide ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.config-guide li {
+    color: #15803d;
+    margin: 8px 0;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* 为高亮标签在配置指南中提供更好的视觉效果 */
+.config-guide .label-highlight {
+    background: linear-gradient(135deg, #166534, #15803d);
+}
+
+/* 操作说明样式 */
+.operation-guide {
+    background: linear-gradient(135deg, #fef7ff, #f3e8ff);
+    border: 2px solid #a855f7;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 0;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(168, 85, 247, 0.2);
+}
+
+.operation-guide::before {
+    content: '🔧';
+    position: absolute;
+    top: -10px;
+    left: 20px;
+    background: #a855f7;
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 2px 8px rgba(168, 85, 247, 0.3);
+}
+
+.operation-guide h3 {
+    color: #7c2d12;
+    margin: 0 0 15px 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.operation-guide ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.operation-guide li {
+    color: #7c2d12;
+    margin: 8px 0;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* 为高亮标签在操作指南中提供更好的视觉效果 */
+.operation-guide .action-highlight {
+    background: linear-gradient(135deg, #7c3aed, #8b5cf6);
 }
 
 .config-row {
