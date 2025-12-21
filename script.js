@@ -325,19 +325,19 @@ function updateWindowSizeLabels() {
 function updateScissorsDisplay(configData) {
     // console.log('🔄 开始执行剪刀显示更新，更新config...');
     saveGlobalConfig();
-    // 获取全局配置中的trim_n值
+    // 获取全局配置中的trim_mode值
 
     const globalConfig = getCurrentGlobalConfig();
-    const trimN = globalConfig.trimN || 0;
+    const trimMode = globalConfig.trimMode || 0;
     
     // 计算barcode数量
     const barcodeCount = configData.length;
     
     // 计算剪刀位置
-    // 左侧剪刀位置：barcode数量 - trim_n + 1
-    const leftScissorsPosition = barcodeCount + 1 - trimN;
-    // 右侧剪刀位置：8 - barcode数量 + trim_n
-    const rightScissorsPosition = 8 - barcodeCount + trimN;
+    // 左侧剪刀位置：barcode数量 - trim_mode + 1
+    const leftScissorsPosition = barcodeCount + 1 - trimMode;
+    // 右侧剪刀位置：8 - barcode数量 + trim_mode
+    const rightScissorsPosition = 8 - barcodeCount + trimMode;
     
     // 输出关键信息到控制台
     // console.log('=== 剪刀显示更新（延迟执行） ===');
@@ -470,8 +470,8 @@ let optionsConfigs = {};
 
 // 默认选项配置
 const defaultOptionsConfig = {
-    patternErrate5: 0.2,
-    patternErrate3: 0.2,
+    patternErrorRate5: 0.2,
+    patternErrorRate3: 0.2,
     match: 'single'
 };
 
@@ -486,18 +486,18 @@ function loadOptionsConfig(rowIndex) {
     const config = optionsConfigs[rowIndex] || { ...defaultOptionsConfig };
     
     // 更新UI
-    const patternErrate5Input = document.getElementById('patternErrate5');
-    const patternErrate3Input = document.getElementById('patternErrate3');
+    const patternErrorRate5Input = document.getElementById('patternErrorRate5');
+    const patternErrorRate3Input = document.getElementById('patternErrorRate3');
     const matchSelect = document.getElementById('match');
     
-    if (patternErrate5Input) {
-        patternErrate5Input.value = config.patternErrate5;
-        updateOptionsInputStyle('patternErrate5', config.patternErrate5);
+    if (patternErrorRate5Input) {
+        patternErrorRate5Input.value = config.patternErrorRate5;
+        updateOptionsInputStyle('patternErrorRate5', config.patternErrorRate5);
     }
     
-    if (patternErrate3Input) {
-        patternErrate3Input.value = config.patternErrate3;
-        updateOptionsInputStyle('patternErrate3', config.patternErrate3);
+    if (patternErrorRate3Input) {
+        patternErrorRate3Input.value = config.patternErrorRate3;
+        updateOptionsInputStyle('patternErrorRate3', config.patternErrorRate3);
     }
     
     if (matchSelect) {
@@ -511,30 +511,30 @@ function loadOptionsConfig(rowIndex) {
 
 // 保存选项配置
 function saveOptionsConfig(rowIndex) {
-    const patternErrate5Input = document.getElementById('patternErrate5');
-    const patternErrate3Input = document.getElementById('patternErrate3');
+    const patternErrorRate5Input = document.getElementById('patternErrorRate5');
+    const patternErrorRate3Input = document.getElementById('patternErrorRate3');
     const matchSelect = document.getElementById('match');
     
-    if (patternErrate5Input && patternErrate3Input && matchSelect) {
-        const patternErrate5Value = parseFloat(patternErrate5Input.value);
-        const patternErrate3Value = parseFloat(patternErrate3Input.value);
+    if (patternErrorRate5Input && patternErrorRate3Input && matchSelect) {
+        const patternErrorRate5Value = parseFloat(patternErrorRate5Input.value);
+        const patternErrorRate3Value = parseFloat(patternErrorRate3Input.value);
         
-        // 验证错误率值
-        if (!validateErrorRate(patternErrate5Value)) {
-            alert('5\'端错误率格式错误！请输入0-1之间的数值');
-            patternErrate5Input.focus();
+        // 验证错误率值（范围0-0.5）
+        if (!validateErrorRate(patternErrorRate5Value) || patternErrorRate5Value > 0.5) {
+            alert('5\'端错误率格式错误！请输入0-0.5之间的数值');
+            patternErrorRate5Input.focus();
             return false;
         }
         
-        if (!validateErrorRate(patternErrate3Value)) {
-            alert('3\'端错误率格式错误！请输入0-1之间的数值');
-            patternErrate3Input.focus();
+        if (!validateErrorRate(patternErrorRate3Value) || patternErrorRate3Value > 0.5) {
+            alert('3\'端错误率格式错误！请输入0-0.5之间的数值');
+            patternErrorRate3Input.focus();
             return false;
         }
         
         optionsConfigs[rowIndex] = {
-            patternErrate5: patternErrate5Value,
-            patternErrate3: patternErrate3Value,
+            patternErrorRate5: patternErrorRate5Value,
+            patternErrorRate3: patternErrorRate3Value,
             match: matchSelect.value
         };
         
@@ -550,7 +550,7 @@ function saveOptionsConfig(rowIndex) {
 // 检测选项值是否为默认值
 function isOptionsDefaultValue(elementId, value) {
     const defaultValue = defaultOptionsConfig[elementId];
-    if (elementId === 'patternErrate5' || elementId === 'patternErrate3') {
+    if (elementId === 'patternErrorRate5' || elementId === 'patternErrorRate3') {
         return parseFloat(value) === defaultValue;
     } else {
         return value === defaultValue.toString();
@@ -575,18 +575,18 @@ function updateOptionsInputStyle(elementId, value) {
 
 // 添加选项事件监听器
 function addOptionsEventListeners() {
-    const patternErrate5Input = document.getElementById('patternErrate5');
-    const patternErrate3Input = document.getElementById('patternErrate3');
+    const patternErrorRate5Input = document.getElementById('patternErrorRate5');
+    const patternErrorRate3Input = document.getElementById('patternErrorRate3');
     const matchSelect = document.getElementById('match');
     
-    if (patternErrate5Input) {
-        patternErrate5Input.removeEventListener('input', handleOptionsInput);
-        patternErrate5Input.addEventListener('input', handleOptionsInput);
+    if (patternErrorRate5Input) {
+        patternErrorRate5Input.removeEventListener('input', handleOptionsInput);
+        patternErrorRate5Input.addEventListener('input', handleOptionsInput);
     }
     
-    if (patternErrate3Input) {
-        patternErrate3Input.removeEventListener('input', handleOptionsInput);
-        patternErrate3Input.addEventListener('input', handleOptionsInput);
+    if (patternErrorRate3Input) {
+        patternErrorRate3Input.removeEventListener('input', handleOptionsInput);
+        patternErrorRate3Input.addEventListener('input', handleOptionsInput);
     }
     
     if (matchSelect) {
@@ -601,12 +601,12 @@ function handleOptionsInput(event) {
     const elementId = element.id;
     let value = element.value;
     
-    // 对于错误率输入框，进行实时格式验证
-    if (elementId === 'patternErrate5' || elementId === 'patternErrate3') {
+    // 对于错误率输入框，进行实时格式验证（范围0-0.5）
+    if (elementId === 'patternErrorRate5' || elementId === 'patternErrorRate3') {
         const numValue = parseFloat(value);
         
         // 如果输入不为空且格式不正确，添加错误样式
-        if (value && !validateErrorRate(numValue)) {
+        if (value && (!validateErrorRate(numValue) || numValue > 0.5)) {
             element.style.borderColor = '#dc2626';
             element.style.backgroundColor = '#fef2f2';
         } else {
@@ -954,7 +954,7 @@ let globalConfig = {
     threads: 20,
     minLength: 100,
     fusion: '',
-    fusionErrrate: 0.2,
+    fusionErrorRate: 0.2,
     windowsLeft: 400,
     windowsRight: 400,
     writeType: 'type',
@@ -963,7 +963,7 @@ let globalConfig = {
     shift: 3,
     maxdist: 4,
     idSep: '%',
-    trimN: 0,
+    trimMode: 0,
     num: 500000
 };
 
@@ -972,7 +972,7 @@ const defaultConfig = {
     threads: 20,
     minLength: 100,
     fusion: '',
-    fusionErrrate: 0.2,
+    fusionErrorRate: 0.2,
     windowsLeft: 400,
     windowsRight: 400,
     writeType: 'type',
@@ -981,7 +981,7 @@ const defaultConfig = {
     shift: 3,
     maxdist: 4,
     idSep: '%',
-    trimN: 0,
+    trimMode: 0,
     num: 500000
 };
 
@@ -990,9 +990,9 @@ function isDefaultValue(elementId, value) {
     const defaultValue = defaultConfig[elementId];
     if (elementId === 'pos' || elementId === 'fusionModeEnabled') {
         return value === defaultValue;
-    } else if (elementId === 'fusionErrrate') {
+    } else if (elementId === 'fusionErrorRate') {
         return parseFloat(value) === defaultValue;
-    } else if (elementId === 'threads' || elementId === 'minLength' || elementId === 'windowsLeft' || elementId === 'windowsRight' || elementId === 'shift' || elementId === 'maxdist' || elementId === 'trimN' || elementId === 'num') {
+    } else if (elementId === 'threads' || elementId === 'minLength' || elementId === 'windowsLeft' || elementId === 'windowsRight' || elementId === 'shift' || elementId === 'maxdist' || elementId === 'trimMode' || elementId === 'num') {
         return parseInt(value) === defaultValue;
     } else {
         return value === defaultValue.toString();
@@ -1012,11 +1012,11 @@ function hasGlobalConfigChanges() {
            currentConfig.shift !== defaults.shift ||
            currentConfig.maxdist !== defaults.maxdist ||
            currentConfig.idSep !== defaults.idSep ||
-           currentConfig.trimN !== defaults.trimN ||
+           currentConfig.trimMode !== defaults.trimMode ||
            currentConfig.num !== defaults.num ||
            currentConfig.pos !== defaults.pos ||
            (currentConfig.fusionModeEnabled && currentConfig.fusion.trim()) ||
-           currentConfig.fusionErrrate !== defaults.fusionErrrate;
+           currentConfig.fusionErrorRate !== defaults.fusionErrorRate;
 }
 
 // 检测选项配置是否有用户自定义修改
@@ -1026,8 +1026,8 @@ function hasOptionsConfigChanges() {
     // 检查所有行的选项配置
     for (let i = 0; i < rowCount; i++) {
         const options = getOptionsConfig(i);
-        if (options.patternErrate5 !== defaultOptions.patternErrate5 ||
-            options.patternErrate3 !== defaultOptions.patternErrate3 ||
+        if (options.patternErrorRate5 !== defaultOptions.patternErrorRate5 ||
+            options.patternErrorRate3 !== defaultOptions.patternErrorRate3 ||
             options.match !== defaultOptions.match) {
             return true;
         }
@@ -1100,8 +1100,8 @@ function updateOptionsButtonsModificationIndicators() {
     optionsButtons.forEach((button, index) => {
         const options = getOptionsConfig(index);
         const defaultOptions = defaultOptionsConfig;
-        const hasChanges = options.patternErrate5 !== defaultOptions.patternErrate5 ||
-                          options.patternErrate3 !== defaultOptions.patternErrate3 ||
+        const hasChanges = options.patternErrorRate5 !== defaultOptions.patternErrorRate5 ||
+                          options.patternErrorRate3 !== defaultOptions.patternErrorRate3 ||
                           options.match !== defaultOptions.match;
         
         if (hasChanges) {
@@ -1136,7 +1136,7 @@ function loadGlobalConfig() {
     document.getElementById('threads').value = config.threads;
     document.getElementById('minLength').value = config.minLength;
     document.getElementById('fusion').value = config.fusion;
-    document.getElementById('fusionErrrate').value = config.fusionErrrate;
+    document.getElementById('fusionErrorRate').value = config.fusionErrorRate;
     document.getElementById('windowsLeft').value = config.windowsLeft;
     document.getElementById('windowsRight').value = config.windowsRight;
     document.getElementById('writeType').value = config.writeType;
@@ -1144,7 +1144,7 @@ function loadGlobalConfig() {
     document.getElementById('shift').value = config.shift;
     document.getElementById('maxdist').value = config.maxdist;
     document.getElementById('idSep').value = config.idSep;
-    document.getElementById('trimN').value = config.trimN;
+    document.getElementById('trimMode').value = config.trimMode;
     document.getElementById('num').value = config.num;
     
     // 设置fusion模式勾选状态
@@ -1157,7 +1157,7 @@ function loadGlobalConfig() {
     updateInputStyle('threads', config.threads);
     updateInputStyle('minLength', config.minLength);
     updateInputStyle('fusion', config.fusion);
-    updateInputStyle('fusionErrrate', config.fusionErrrate);
+    updateInputStyle('fusionErrorRate', config.fusionErrorRate);
     updateInputStyle('windowsLeft', config.windowsLeft);
     updateInputStyle('windowsRight', config.windowsRight);
     updateInputStyle('writeType', config.writeType);
@@ -1166,7 +1166,7 @@ function loadGlobalConfig() {
     updateInputStyle('shift', config.shift);
     updateInputStyle('maxdist', config.maxdist);
     updateInputStyle('idSep', config.idSep);
-    updateInputStyle('trimN', config.trimN);
+    updateInputStyle('trimMode', config.trimMode);
     updateInputStyle('num', config.num);
 }
 
@@ -1179,7 +1179,7 @@ function saveGlobalConfig() {
         threads: parseInt(document.getElementById('threads').value) || 20,
         minLength: parseInt(document.getElementById('minLength').value) || 100,
         fusion: fusionTextarea ? fusionTextarea.value.trim() : '',
-        fusionErrrate: parseFloat(document.getElementById('fusionErrrate').value) || 0.2,
+        fusionErrorRate: parseFloat(document.getElementById('fusionErrorRate').value) || 0.2,
         windowsLeft: parseInt(document.getElementById('windowsLeft').value) || 400,
         windowsRight: parseInt(document.getElementById('windowsRight').value) || 400,
         writeType: document.getElementById('writeType').value,
@@ -1188,7 +1188,7 @@ function saveGlobalConfig() {
         shift: parseInt(document.getElementById('shift').value) || 3,
         maxdist: parseInt(document.getElementById('maxdist').value) || 4,
         idSep: document.getElementById('idSep').value.trim() || '%',
-        trimN: parseInt(document.getElementById('trimN').value) || 0,
+        trimMode: parseInt(document.getElementById('trimMode').value) || 0,
         num: parseInt(document.getElementById('num').value) || 500000
     };
     
@@ -1220,7 +1220,7 @@ function resetGlobalConfig() {
     document.getElementById('threads').value = defaultConfig.threads;
     document.getElementById('minLength').value = defaultConfig.minLength;
     document.getElementById('fusion').value = defaultConfig.fusion;
-    document.getElementById('fusionErrrate').value = defaultConfig.fusionErrrate;
+    document.getElementById('fusionErrorRate').value = defaultConfig.fusionErrorRate;
     document.getElementById('windowsLeft').value = defaultConfig.windowsLeft;
     document.getElementById('windowsRight').value = defaultConfig.windowsRight;
     document.getElementById('writeType').value = defaultConfig.writeType;
@@ -1228,7 +1228,7 @@ function resetGlobalConfig() {
     document.getElementById('shift').value = defaultConfig.shift;
     document.getElementById('maxdist').value = defaultConfig.maxdist;
     document.getElementById('idSep').value = defaultConfig.idSep;
-    document.getElementById('trimN').value = defaultConfig.trimN;
+    document.getElementById('trimMode').value = defaultConfig.trimMode;
     document.getElementById('num').value = defaultConfig.num;
     
     const fusionCheckbox = document.getElementById('fusionModeCheckbox');
@@ -1240,7 +1240,7 @@ function resetGlobalConfig() {
     updateInputStyle('threads', defaultConfig.threads);
     updateInputStyle('minLength', defaultConfig.minLength);
     updateInputStyle('fusion', defaultConfig.fusion);
-    updateInputStyle('fusionErrrate', defaultConfig.fusionErrrate);
+    updateInputStyle('fusionErrorRate', defaultConfig.fusionErrorRate);
     updateInputStyle('windowsLeft', defaultConfig.windowsLeft);
     updateInputStyle('windowsRight', defaultConfig.windowsRight);
     updateInputStyle('writeType', defaultConfig.writeType);
@@ -1249,7 +1249,7 @@ function resetGlobalConfig() {
     updateInputStyle('shift', defaultConfig.shift);
     updateInputStyle('maxdist', defaultConfig.maxdist);
     updateInputStyle('idSep', defaultConfig.idSep);
-    updateInputStyle('trimN', defaultConfig.trimN);
+    updateInputStyle('trimMode', defaultConfig.trimMode);
     updateInputStyle('num', defaultConfig.num);
     
     // 保存到localStorage
@@ -1276,13 +1276,13 @@ function resetOptionsConfig() {
     optionsConfigs[currentRowIndex] = { ...defaultOptionsConfig };
     
     // 更新UI
-    document.getElementById('patternErrate5').value = defaultOptionsConfig.patternErrate5;
-    document.getElementById('patternErrate3').value = defaultOptionsConfig.patternErrate3;
+    document.getElementById('patternErrorRate5').value = defaultOptionsConfig.patternErrorRate5;
+    document.getElementById('patternErrorRate3').value = defaultOptionsConfig.patternErrorRate3;
     document.getElementById('match').value = defaultOptionsConfig.match;
     
     // 更新输入框样式为默认值样式
-    updateOptionsInputStyle('patternErrate5', defaultOptionsConfig.patternErrate5);
-    updateOptionsInputStyle('patternErrate3', defaultOptionsConfig.patternErrate3);
+    updateOptionsInputStyle('patternErrorRate5', defaultOptionsConfig.patternErrorRate5);
+    updateOptionsInputStyle('patternErrorRate3', defaultOptionsConfig.patternErrorRate3);
     updateOptionsInputStyle('match', defaultOptionsConfig.match);
     
     // 保存到localStorage
@@ -1326,9 +1326,9 @@ function showDeleteWarningToast() {
 function addGlobalConfigEventListeners() {
     // 监听所有输入框的变化
     const inputElements = [
-        'threads', 'minLength', 'fusion', 'fusionErrrate', 
+        'threads', 'minLength', 'fusion', 'fusionErrorRate', 
         'windowsLeft', 'windowsRight', 'writeType', 'pos', 'fusionModeEnabled',
-        'shift', 'maxdist', 'idSep', 'trimN', 'num'
+        'shift', 'maxdist', 'idSep', 'trimMode', 'num'
     ];
     
     inputElements.forEach(elementId => {
@@ -1392,7 +1392,7 @@ function handleGlobalConfigInput(event) {
     
     if (elementId === 'pos' || elementId === 'fusionModeEnabled') {
         value = element.checked;
-    } else if (elementId === 'fusionErrrate') {
+    } else if (elementId === 'fusionErrorRate') {
         value = parseFloat(element.value) || 0;
     } else if (elementId === 'threads' || elementId === 'minLength') {
         value = parseInt(element.value) || 0;
@@ -1403,8 +1403,8 @@ function handleGlobalConfigInput(event) {
     // 更新样式
     updateInputStyle(elementId, value);
     
-    // 如果trim_n发生变化，延迟更新剪刀显示
-    if (elementId === 'trimN') {
+    // 如果trim_mode发生变化，延迟更新剪刀显示
+    if (elementId === 'trimMode') {
         setTimeout(() => {
             const configData = collectConfigData();
             // 保存全局配置和configData
@@ -1554,11 +1554,11 @@ function generatereadchopCode() {
         shift: 3,
         maxdist: 4,
         idSep: '%',
-        trimN: 0,
+        trimMode: 0,
         num: 500000,
         pos: false,
         fusion: '',
-        fusionErrrate: 0.1
+        fusionErrorRate: 0.2
     };
     
     let params = [];
@@ -1590,11 +1590,11 @@ function generatereadchopCode() {
     }
     
     if (globalConfig.idSep !== defaults.idSep) {
-        params.push(`--id-sep "${globalConfig.idSep}"`);
+        params.push(`--id_sep "${globalConfig.idSep}"`);
     }
     
-    if (globalConfig.trimN !== defaults.trimN) {
-        params.push(`--trim-n ${globalConfig.trimN}`);
+    if (globalConfig.trimMode !== defaults.trimMode) {
+        params.push(`--trim-mode ${globalConfig.trimMode}`);
     }
     
     if (globalConfig.num !== defaults.num) {
@@ -1606,9 +1606,9 @@ function generatereadchopCode() {
     }
     
     if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
-        params.push(`--fusion "${globalConfig.fusion}"`);
-        if (globalConfig.fusionErrrate !== defaults.fusionErrrate) {
-            params.push(`--fusion-errrate ${globalConfig.fusionErrrate}`);
+        params.push(`-f "${globalConfig.fusion}"`);
+        if (globalConfig.fusionErrorRate !== defaults.fusionErrorRate) {
+            params.push(`--fe ${globalConfig.fusionErrorRate}`);
         }
     }
     
@@ -1649,31 +1649,31 @@ function generatereadchopCode() {
             }
         });
 
-        // 根据optionsConfigs的行数生成match和pattern-errate参数
-        const defaultOptions = { patternErrate5: 0.2, patternErrate3: 0.2, match: 'single' };
+        // 根据optionsConfigs的行数生成match和pattern-error-rate参数
+        const defaultOptions = { patternErrorRate5: 0.2, patternErrorRate3: 0.2, match: 'single' };
         let matchValues = [];
-        let patternErrateValues = [];
+        let patternErrorRateValues = [];
         
         // 为每一行生成对应的值
         for (let i = 0; i < configData.length; i++) {
             const options = getOptionsConfig(i);
             matchValues.push(options.match);
             // 合并5'端和3'端错误率
-            patternErrateValues.push(`${options.patternErrate5},${options.patternErrate3}`);
+            patternErrorRateValues.push(`${options.patternErrorRate5},${options.patternErrorRate3}`);
         }
         
         // 检查是否有非默认值
         let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
-        let hasCustomPatternErrate = patternErrateValues.some(value => value !== `${defaultOptions.patternErrate5},${defaultOptions.patternErrate3}`);
+        let hasCustomPatternErrorRate = patternErrorRateValues.some(value => value !== `${defaultOptions.patternErrorRate5},${defaultOptions.patternErrorRate3}`);
         
         // 添加match参数（逗号分隔）
         if (hasCustomMatch) {
             params.push(`--match ${matchValues.join(',')}`);
         }
         
-        // 添加pattern-errate参数（逗号分隔）
-        if (hasCustomPatternErrate) {
-            params.push(`--pattern-errate ${patternErrateValues.join(' ')}`);
+        // 添加pattern-error-rate参数（空格分隔）
+        if (hasCustomPatternErrorRate) {
+            params.push(`-e ${patternErrorRateValues.join(' ')}`);
         }
     }
     
@@ -1726,11 +1726,11 @@ function generateConfigDescription() {
         shift: 3,
         maxdist: 4,
         idSep: '%',
-        trimN: 0,
+        trimMode: 0,
         num: 500000,
         pos: false,
         fusion: '',
-        fusionErrrate: 0.1
+        fusionErrorRate: 0.2
     };
     
     let html = '';
@@ -1745,11 +1745,11 @@ function generateConfigDescription() {
         globalConfig.shift !== defaults.shift ||
         globalConfig.maxdist !== defaults.maxdist ||
         globalConfig.idSep !== defaults.idSep ||
-        globalConfig.trimN !== defaults.trimN ||
+        globalConfig.trimMode !== defaults.trimMode ||
         globalConfig.num !== defaults.num ||
         globalConfig.pos !== defaults.pos ||
         (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) ||
-        globalConfig.fusionErrrate !== defaults.fusionErrrate) {
+        globalConfig.fusionErrorRate !== defaults.fusionErrorRate) {
         
         hasCustomConfig = true;
         html += '<h4>全局参数配置:</h4><ul>';
@@ -1775,8 +1775,8 @@ function generateConfigDescription() {
         if (globalConfig.idSep !== defaults.idSep) {
             html += '<li><strong>readID分隔符:</strong> <code>' + globalConfig.idSep + '</code></li>';
         }
-        if (globalConfig.trimN !== defaults.trimN) {
-            html += '<li><strong>保留的Barcode数目(trim_n):</strong> ' + globalConfig.trimN + '</li>';
+        if (globalConfig.trimMode !== defaults.trimMode) {
+            html += '<li><strong>序列修剪模式(trim-mode):</strong> ' + globalConfig.trimMode + '</li>';
         }
         if (globalConfig.num !== defaults.num) {
             html += '<li><strong>日志输出数量:</strong> ' + globalConfig.num + '</li>';
@@ -1786,8 +1786,8 @@ function generateConfigDescription() {
         }
         if (globalConfig.fusionModeEnabled && globalConfig.fusion.trim()) {
             html += '<li><strong>Fusion模式:</strong> 启用</li>';
-            if (globalConfig.fusionErrrate !== defaults.fusionErrrate) {
-                html += '<li><strong>Fusion错误率:</strong> ' + globalConfig.fusionErrrate + '</li>';
+            if (globalConfig.fusionErrorRate !== defaults.fusionErrorRate) {
+                html += '<li><strong>Fusion错误率:</strong> ' + globalConfig.fusionErrorRate + '</li>';
             }
         }
         
@@ -1804,21 +1804,21 @@ function generateConfigDescription() {
         html += '<ul>';
         
         // 生成选项配置参数列表
-        const defaultOptions = { patternErrate5: 0.2, patternErrate3: 0.2, match: 'single' };
+        const defaultOptions = { patternErrorRate5: 0.2, patternErrorRate3: 0.2, match: 'single' };
         let matchValues = [];
-        let patternErrateValues = [];
+        let patternErrorRateValues = [];
         
         // 为每一行生成对应的值
         for (let i = 0; i < configData.length; i++) {
             const options = getOptionsConfig(i);
             matchValues.push(options.match);
             // 合并5'端和3'端错误率
-            patternErrateValues.push(`${options.patternErrate5},${options.patternErrate3}`);
+            patternErrorRateValues.push(`${options.patternErrorRate5},${options.patternErrorRate3}`);
         }
         
         // 检查是否有非默认值
         let hasCustomMatch = matchValues.some(value => value !== defaultOptions.match);
-        let hasCustomPatternErrate = patternErrateValues.some(value => value !== `${defaultOptions.patternErrate5},${defaultOptions.patternErrate3}`);
+        let hasCustomPatternErrorRate = patternErrorRateValues.some(value => value !== `${defaultOptions.patternErrorRate5},${defaultOptions.patternErrorRate3}`);
         
         // 显示每个Barcode的选项配置参数
         configData.forEach((config, index) => {
@@ -1827,18 +1827,18 @@ function generateConfigDescription() {
             const defaultOptions = defaultOptionsConfig;
             
             // 检查是否有自定义选项配置
-            const hasCustomOptions = options.patternErrate5 !== defaultOptions.patternErrate5 ||
-                                   options.patternErrate3 !== defaultOptions.patternErrate3 ||
+            const hasCustomOptions = options.patternErrorRate5 !== defaultOptions.patternErrorRate5 ||
+                                   options.patternErrorRate3 !== defaultOptions.patternErrorRate3 ||
                                    options.match !== defaultOptions.match;
             
             if (hasCustomOptions) {
                 html += `<li><strong>${barcodeName} 选项配置:</strong><ul>`;
                 
-                if (options.patternErrate5 !== defaultOptions.patternErrate5) {
-                    html += `<li>5'端错误率: ${options.patternErrate5}</li>`;
+                if (options.patternErrorRate5 !== defaultOptions.patternErrorRate5) {
+                    html += `<li>5'端错误率: ${options.patternErrorRate5}</li>`;
                 }
-                if (options.patternErrate3 !== defaultOptions.patternErrate3) {
-                    html += `<li>3'端错误率: ${options.patternErrate3}</li>`;
+                if (options.patternErrorRate3 !== defaultOptions.patternErrorRate3) {
+                    html += `<li>3'端错误率: ${options.patternErrorRate3}</li>`;
                 }
                 if (options.match !== defaultOptions.match) {
                     html += `<li>匹配模式: ${options.match}</li>`;

@@ -211,18 +211,18 @@
                     <div class="options-config-item">
                         <label class="options-config-label">
                             <span data-zh="5'端错误率" data-en="5' End Error Rate">5'端错误率</span>
-                            <span class="help-icon" title="5'端模式错误率">?</span>
+                            <span class="help-icon" title="5'端模式错误率 (pattern-error-rate)">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate5" value="0.2"
-                            placeholder="0.2" min="0" max="1" step="0.05">
+                        <input type="number" class="options-config-input" id="patternErrorRate5" value="0.2"
+                            placeholder="0.2" min="0" max="0.5" step="0.05">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
                             <span data-zh="3'端错误率" data-en="3' End Error Rate">3'端错误率</span>
-                            <span class="help-icon" title="3'端模式错误率">?</span>
+                            <span class="help-icon" title="3'端模式错误率 (pattern-error-rate)">?</span>
                         </label>
-                        <input type="number" class="options-config-input" id="patternErrate3" value="0.2"
-                            placeholder="0.2" min="0" max="1" step="0.05">
+                        <input type="number" class="options-config-input" id="patternErrorRate3" value="0.2"
+                            placeholder="0.2" min="0" max="0.5" step="0.05">
                     </div>
                     <div class="options-config-item">
                         <label class="options-config-label">
@@ -331,11 +331,11 @@
                         </div>
                         <div class="config-item">
                             <label class="config-label">
-                                trim-n
+                                trim-mode
                                 <span class="help-icon"
-                                    title="Trim sequence options: 0 trims all, 1 keeps one pattern, etc.">?</span>
+                                    title="Sequence trimming mode: 0=trim all, 1=keep one pattern, 2=keep two patterns...">?</span>
                             </label>
-                            <input type="number" class="config-input" id="trimN" value="0" placeholder="0">
+                            <input type="number" class="config-input" id="trimMode" value="0" placeholder="0">
                         </div>
                         <div class="config-item">
                             <label class="config-label">
@@ -360,10 +360,10 @@
                         </div>
                         <div class="config-item">
                             <label class="config-label">
-                                fusion-errrate
-                                <span class="help-icon" title="Fusion error rate">?</span>
+                                fusion-error-rate
+                                <span class="help-icon" title="Fusion detection error rate">?</span>
                             </label>
-                            <input type="number" class="config-input" id="fusionErrrate" value="0.2" step="0.1"
+                            <input type="number" class="config-input" id="fusionErrorRate" value="0.2" step="0.1"
                                 placeholder="0.2">
                         </div>
                     </div>
